@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Post Maker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;800&family=Noto+Sans+Devanagari:wght@500;700;800&family=Poppins:wght@400;500;600;800&display=swap">
+<style>
+:root{--bg:#f6f3f0;--card:#fff;--ink:#241810;--mute:#7a6a5f;--line:#e4dcd5;--acc:#6b3a22;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17110d;--card:#241b15;--ink:#f3ebe5;--mute:#a8998d;--line:#3a2d24}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,'Noto Sans Devanagari',system-ui,sans-serif}
+h1{font-size:18px;margin:0;padding:14px 16px 4px;font-weight:600}
+.app{display:grid;gap:16px;padding:12px 16px 32px;max-width:1100px;margin:0 auto}
+@media(min-width:860px){.app{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.prev{position:sticky;top:12px}}
+.prev,.ctl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+#wrap{overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px var(--line);margin:0 auto;width:fit-content}
+@media(max-width:859px){.prev{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.12)}.app{padding:8px 10px 40px;gap:10px}.ctl{padding:10px}}
+canvas{display:block}
+label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 4px}
+input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:78px}
+input[type=range]{width:100%}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+button,.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;text-align:center}
+.go{background:var(--acc);color:#fff;border-color:var(--acc);width:100%;margin-top:16px;padding:14px;font-size:16px}
+.seg{display:flex;gap:8px}.seg button{flex:1;font-size:15px}.seg .on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hint{font-size:11px;color:var(--mute);margin-top:4px}
+input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:none;padding:2px}
+  .hide{display:none!important}
+select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.seg.mt{margin-top:10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin:0}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#msg{font-size:12px;margin-top:8px;color:var(--mute);min-height:16px}
+</style>
+</head>
+<body>
+<h1>Post Maker</h1>
+<div class="app">
+  <div class="prev" id="prevBox"><div id="wrap"><canvas id="cv"></canvas></div></div>
+
+  <div class="ctl">
+    <label style="margin-top:0">Template</label>
+    <select id="tpl_sel"><option value="news">📰 News post</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="stat">📊 Stat / Fact card</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="sports">⚽ Sports: Match result</option><option value="poll">❓ Poll / Question</option><option value="list">📋 Top stories list</option><option value="fact">🔍 Fact check</option><option value="market">💰 Market rates</option><option value="greet">🎊 Greeting</option><option value="weather">🌦️ Weather</option><option value="split">🗞️ Split card</option><option value="bold">🔤 Bold text card</option><option value="vote">🗳️ Election results</option><option value="time">⏱️ Timeline</option><option value="notice">📢 Public notice</option><option value="fixt">⚽ Sports: Fixture / Match day</option><option value="live">⚽ Sports: Live score</option><option value="potm">⚽ Sports: Player of the match</option><option value="table">⚽ Sports: League table</option><option value="cric">⚽ Sports: Cricket scorecard</option><option value="lineup">⚽ Sports: Starting XI</option><option value="scorers">⚽ Sports: Top scorers</option><option value="medals">⚽ Sports: Medal tally</option><option value="h2h">⚽ Sports: Head-to-head preview</option><option value="mstats">⚽ Sports: Match stats</option><option value="count">⏳ Upcoming: Election countdown</option><option value="ecal">📅 Upcoming: Election calendar</option><option value="cprof">🙋 Upcoming: Candidate profile</option><option value="vguide">✅ Upcoming: How to vote</option><option value="clist">👥 Upcoming: Candidate list</option><option value="cwin">🗳️ Result: Constituency winner</option><option value="tally">🗳️ Result: Seat tally (HoR / Province / NA)</option><option value="local">🗳️ Result: Local level (Mayor / Chair)</option><option value="pr">🗳️ Result: PR vote share</option><option value="notice">📢 Public notice</option></select>
+    <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
+    <div id="f_news" data-t="news breaking split bold">
+    <label>Headline (wrap words in *stars* to highlight)</label>
+    <textarea id="t_head">*MARVEL FANS SPOT A CLUE!*
+*Cillian Murphy* could Be hiding behind Dr. Doom’s mask</textarea>
+    <label>Subtitle</label>
+    <input type="text" id="t_sub" value="A New Teaser Has Sparked Speculation About Robert Downey Jr’s Casting">
+    </div>
+    <div id="f_quote" class="hide" data-t="quote">
+    <label>Quote (wrap words in *stars* to highlight)</label>
+    <textarea id="q_text">Your quote goes here — keep it *short and powerful*, one idea per post.</textarea>
+    <label>Person name</label>
+    <input type="text" id="q_name" value="Person Name">
+    <label>Role / title</label>
+    <input type="text" id="q_role" value="Role / Title">
+    </div>
+    <div class="hide" data-t="breaking"><label>Tag label</label><input type="text" id="b_tag" value="BREAKING NEWS"></div>
+    <div class="hide" data-t="stat"><label>Big number / stat</label><input type="text" id="s_num" value="73%"><label>Label (above number)</label><input type="text" id="s_lab" value="KEY FACT"><label>Description (wrap words in *stars* to highlight)</label><textarea id="s_desc">of young voters say *jobs* are their top concern</textarea></div>
+    <div class="hide" data-t="tribute"><label>Top label</label><input type="text" id="tr_tag" value="IN MEMORIAM"><label>Name</label><input type="text" id="tr_name" value="Full Name"><label>Dates / title</label><input type="text" id="tr_dates" value="1950 – 2026"><label>Message</label><textarea id="tr_msg">Rest in peace. Our deepest condolences to the family.</textarea></div>
+    <div class="hide" data-t="event"><label>Event title (wrap words in *stars* to highlight)</label><textarea id="e_title">*Annual Youth Festival* 2026</textarea><label>Date &amp; time</label><input type="text" id="e_when" value="Dec 20, 2026 · 10:00 AM"><label>Venue</label><input type="text" id="e_where" value="City Hall Grounds"><label>Bottom note (optional)</label><input type="text" id="e_cta" value="Free entry · Everyone welcome"></div>
+    <div class="hide" data-t="sports"><label>Top label</label><input type="text" id="sp_lab" value="MATCH RESULT"><div class="row"><div><label>Team A</label><input type="text" id="sp_a" value="Team A"></div><div><label>Score A</label><input type="text" id="sp_sa" value="2"></div></div><div class="row"><div><label>Team B</label><input type="text" id="sp_b" value="Team B"></div><div><label>Score B</label><input type="text" id="sp_sb" value="1"></div></div><label>Status</label><input type="text" id="sp_st" value="FULL TIME"><label>Summary (wrap words in *stars* to highlight)</label><textarea id="sp_desc">A late goal sealed a *thrilling win* in front of a packed stadium</textarea></div>
+    <div class="hide" data-t="poll"><label>Question (wrap words in *stars* to highlight)</label><textarea id="p_q">Should the city ban *plastic bags*?</textarea><label>Options (one per line, max 4)</label><textarea id="p_opts">Yes, ban them
+No, not yet
+Not sure</textarea><label>Bottom note (optional)</label><input type="text" id="p_cta" value="Vote in the comments 👇"></div>
+    <div class="hide" data-t="list"><label>Title</label><input type="text" id="l_title" value="TOP STORIES"><label>Stories (one per line, max 5)</label><textarea id="l_items">Budget session begins with new tax proposals
+Heavy rain expected across hill districts this week
+National team announces squad for upcoming series</textarea></div>
+    <div class="hide" data-t="fact"><label>Top label</label><input type="text" id="fc_lab" value="FACT CHECK"><label>Claim (wrap words in *stars* to highlight)</label><textarea id="fc_claim">Viral post claims *free electricity* for all households</textarea><label>Verdict</label><select id="fc_v"><option value="false">False</option><option value="true">True</option><option value="mislead">Misleading</option><option value="unver">Unverified</option></select><label>Explanation</label><textarea id="fc_exp">Official records show no such decision has been made.</textarea></div>
+    <div class="hide" data-t="market"><label>Title</label><input type="text" id="m_title" value="TODAY'S RATES"><label>Rows (one per line: name | value | change, max 6)</label><textarea id="m_rows">Gold (per tola) | Rs 175,000 | +1,200
+Silver (per tola) | Rs 2,850 | -30
+USD | Rs 134.50 | +0.20</textarea><label>Note (optional)</label><input type="text" id="m_note" value="Updated Dec 4, 2026"></div>
+    <div class="hide" data-t="greet"><label>Greeting</label><input type="text" id="g_title" value="Happy Dashain"><label>Message (wrap words in *stars* to highlight)</label><textarea id="g_sub">Wishing you *peace, joy* and prosperity</textarea><label>From</label><input type="text" id="g_from" value="— Khabar Kocha Team"></div>
+    <div class="hide" data-t="weather"><label>City</label><input type="text" id="w_city" value="Kathmandu"><div class="row"><div><label>Temperature</label><input type="text" id="w_temp" value="24°C"></div><div><label>Condition</label><input type="text" id="w_cond" value="Partly cloudy"></div></div><label>Forecast (one per line: day | temp | condition, max 4)</label><textarea id="w_days">Sat | 22° | Sunny
+Sun | 20° | Light rain
+Mon | 19° | Cloudy</textarea></div>
+    <div class="hide" data-t="vote"><label>Title</label><input type="text" id="v_title" value="ELECTION RESULTS"><label>Rows (one per line: name | party | votes or %, max 4)</label><textarea id="v_rows">Candidate A | Party X | 52%
+Candidate B | Party Y | 38%
+Candidate C | Party Z | 10%</textarea><label>Note (optional)</label><input type="text" id="v_note" value="Counting 85% complete"></div>
+    <div class="hide" data-t="time"><label>Title</label><input type="text" id="tl_title" value="WHAT HAPPENED TODAY"><label>Events (one per line: time | text, max 5)</label><textarea id="tl_rows">08:30 | Polling stations open across the district
+12:00 | Turnout crosses 40 percent
+17:00 | Voting ends, counting begins</textarea></div>
+    <div class="hide" data-t="notice"><label>Top label</label><input type="text" id="n_label" value="PUBLIC NOTICE"><label>Title (wrap words in *stars* to highlight)</label><textarea id="n_title">*Water supply* will be closed on Sunday</textarea><label>Details</label><textarea id="n_body">Due to pipeline repair work, drinking water supply will remain closed in the following areas.</textarea><label>Info rows (one per line: label | value, max 4)</label><textarea id="n_info">Date | Sunday, Dec 7, 2026
+Time | 6:00 AM – 4:00 PM
+Areas | Ward 3, 4 and 5</textarea><label>Footer (optional)</label><input type="text" id="n_foot" value="For help call 1234"></div>
+    <div class="hide" data-t="cwin"><label>Top label</label><input type="text" id="c_lab" value="HoR · FPTP"><label>Constituency</label><input type="text" id="c_cons" value="Kathmandu-3"><label>Status</label><select id="c_st"><option value="win">Winner</option><option value="lead">Leading</option></select><label>Name</label><input type="text" id="c_name" value="Winner Name"><div class="row"><div><label>Party</label><input type="text" id="c_party" value="Party X"></div><div><label>Votes</label><input type="text" id="c_votes" value="25,431"></div></div><label>Other candidates (name | party | votes, max 3)</label><textarea id="c_rows">Second Candidate | Party Y | 18,210
+Third Candidate | Party Z | 9,870</textarea></div>
+    <div class="hide" data-t="tally"><label>Title</label><input type="text" id="t2_title" value="HOUSE OF REPRESENTATIVES"><label>Subtitle</label><input type="text" id="t2_sub" value="FPTP + PR seats">
+<div class="row"><div><label>Total seats</label><input type="text" id="t2_total" value="275"></div><div><label>Majority</label><input type="text" id="t2_maj" value="138"></div></div><label>Parties (name | FPTP seats | PR seats, max 6)</label><textarea id="t2_rows">Party A | 60 | 35
+Party B | 50 | 30
+Party C | 20 | 15
+Party D | 10 | 8</textarea></div>
+    <div class="hide" data-t="local"><label>Top label</label><input type="text" id="lc_lab" value="LOCAL LEVEL ELECTION"><label>Municipality / rural municipality</label><input type="text" id="lc_place" value="Sample Metropolitan City"><label>First post</label><input type="text" id="lc_r1" value="MAYOR"><input type="text" id="lc_p1" value="Candidate Name | Party | 25,431"><label>Second post</label><input type="text" id="lc_r2" value="DEPUTY MAYOR"><input type="text" id="lc_p2" value="Candidate Name | Party | 22,980"><label>Note (optional)</label><input type="text" id="lc_note" value="Counting complete"></div>
+    <div class="hide" data-t="pr"><label>Title</label><input type="text" id="pr_title" value="PROPORTIONAL (PR) VOTES"><label>Parties (name | votes | seats, max 6)</label><textarea id="pr_rows">Party A | 2,450,000 | 30
+Party B | 2,100,000 | 26
+Party C | 1,200,000 | 14
+Party D | 650,000 | 8
+Others | 400,000 | 0</textarea><label>Note (optional)</label><input type="text" id="pr_note" value="3% threshold for PR seats"></div>
+    <div class="hide" data-t="prov"><label>Title</label><input type="text" id="pv_title" value="PROVINCE-WISE LEADS"><label>Provinces (province | leading party | detail, max 7)</label><textarea id="pv_rows">Koshi | Party A | 28 seats
+Madhesh | Party B | 22 seats
+Bagmati | Party A | 30 seats
+Gandaki | Party C | 12 seats
+Lumbini | Party A | 25 seats
+Karnali | Party B | 12 seats
+Sudurpashchim | Party A | 16 seats</textarea></div>
+    <div class="hide" data-t="count"><label>Election</label><select id="u_type"><option value="local">Local level election</option><option value="prov">Provincial assembly election</option><option value="both">Local &amp; provincial elections</option></select><label>Year / name (e.g. 2027)</label><input type="text" id="u_year" value="2027"><label>Election day (counts down automatically)</label><input type="date" id="u_date"><label>Date text override (optional, e.g. a Nepali date)</label><input type="text" id="u_dtext" value=""><label>Bottom note</label><input type="text" id="u_note" value="Check your name in the voter list"></div>
+    <div class="hide" data-t="ecal"><label>Title</label><input type="text" id="ec_title" value="ELECTION CALENDAR"><label>Key dates (date | event, max 6)</label><textarea id="ec_rows">Date TBA | Voter list update deadline
+Date TBA | Candidate nomination filing
+Date TBA | Campaign ends (silence period)
+Date TBA | Voting day
+Date TBA | Results declared</textarea></div>
+    <div class="hide" data-t="cprof"><label>Top label</label><input type="text" id="cp_lab" value="LOCAL ELECTION · CANDIDATE"><label>Name</label><input type="text" id="cp_name" value="Candidate Name"><div class="row"><div><label>Post</label><input type="text" id="cp_post" value="Mayor candidate"></div><div><label>Party</label><input type="text" id="cp_party" value="Party X"></div></div><label>Area</label><input type="text" id="cp_area" value="Sample Municipality · Ward 5"><label>Agenda points (one per line, max 4)</label><textarea id="cp_pts">Clean drinking water for every ward
+Better roads and public transport
+Youth jobs and skills training</textarea></div>
+    <div class="hide" data-t="vguide"><label>Title</label><input type="text" id="vg_title" value="HOW TO VOTE"><label>Steps (one per line, max 5)</label><textarea id="vg_rows">Check your name in the voter list
+Carry your voter ID card or a valid ID
+Go to your assigned polling centre
+Stamp your choice on each ballot paper
+Fold the ballot and drop it in the box</textarea></div>
+    <div class="hide" data-t="clist"><label>Title</label><input type="text" id="cl_title" value="WHO'S IN THE RACE"><label>Subtitle</label><input type="text" id="cl_sub" value="Sample Municipality · Mayor"><label>Candidates (name | party | ballot no., max 6)</label><textarea id="cl_rows">Candidate One | Party X | No. 1
+Candidate Two | Party Y | No. 2
+Candidate Three | Party Z | No. 3
+Candidate Four | Independent | No. 4</textarea></div>
+    <div class="hide" data-t="fixt"><label>Competition</label><input type="text" id="fx_lab" value="LEAGUE MATCH"><div class="row"><div><label>Team A</label><input type="text" id="fx_a" value="Team A"></div><div><label>Team B</label><input type="text" id="fx_b" value="Team B"></div></div><div class="row"><div><label>Date</label><input type="text" id="fx_date" value="Sat, Dec 20"></div><div><label>Time</label><input type="text" id="fx_time" value="3:00 PM"></div></div><label>Venue</label><input type="text" id="fx_venue" value="Sample Stadium, Kathmandu"><label>Broadcast / note (optional)</label><input type="text" id="fx_tv" value="Live on your favourite channel"></div>
+    <div class="hide" data-t="live"><label>Competition</label><input type="text" id="lv_lab" value="LEAGUE MATCH"><div class="row"><div><label>Team A</label><input type="text" id="lv_a" value="Team A"></div><div><label>Score A</label><input type="text" id="lv_sa" value="1"></div></div><div class="row"><div><label>Team B</label><input type="text" id="lv_b" value="Team B"></div><div><label>Score B</label><input type="text" id="lv_sb" value="1"></div></div><label>Minute / status</label><input type="text" id="lv_min" value="67'"><label>Key events (minute | event, max 4)</label><textarea id="lv_ev">23' | Goal - Player One (Team A)
+41' | Yellow card - Player Two (Team B)
+58' | Goal - Player Three (Team B)</textarea></div>
+    <div class="hide" data-t="potm"><label>Top label</label><input type="text" id="pm_lab" value="PLAYER OF THE MATCH"><label>Player name</label><input type="text" id="pm_name" value="Player Name"><label>Team</label><input type="text" id="pm_team" value="Team A"><label>Stats (value | label, max 4)</label><textarea id="pm_stats">2 | GOALS
+1 | ASSIST
+92% | PASSING
+9.1 | RATING</textarea></div>
+    <div class="hide" data-t="table"><label>Title</label><input type="text" id="tb_title" value="LEAGUE TABLE"><label>Subtitle</label><input type="text" id="tb_sub" value="After matchday 10"><label>Rows (team | P | W | D | L | Pts, max 8)</label><textarea id="tb_rows">Team A | 10 | 8 | 1 | 1 | 25
+Team B | 10 | 7 | 2 | 1 | 23
+Team C | 10 | 6 | 2 | 2 | 20
+Team D | 10 | 5 | 3 | 2 | 18
+Team E | 10 | 4 | 3 | 3 | 15
+Team F | 10 | 3 | 2 | 5 | 11</textarea></div>
+    <div class="hide" data-t="cric"><label>Match label</label><input type="text" id="cr_lab" value="T20 · MATCH 12"><div class="row"><div><label>Team A</label><input type="text" id="cr_a" value="Team A"></div><div><label>Score</label><input type="text" id="cr_as" value="186/5"></div><div><label>Overs</label><input type="text" id="cr_ao" value="20.0"></div></div><div class="row"><div><label>Team B</label><input type="text" id="cr_b" value="Team B"></div><div><label>Score</label><input type="text" id="cr_bs" value="162/8"></div><div><label>Overs</label><input type="text" id="cr_bo" value="20.0"></div></div><label>Result</label><input type="text" id="cr_res" value="Team A won by 24 runs"><label>Top performers (name | stat, max 3)</label><textarea id="cr_top">Player One | 78 (45)
+Player Two | 3/24
+Player Three | 54 (38)</textarea></div>
+    <div class="hide" data-t="lineup"><label>Top label</label><input type="text" id="lu_lab" value="STARTING XI"><label>Team</label><input type="text" id="lu_team" value="Team A"><label>Formation</label><select id="lu_form"><option>4-4-2</option><option>4-3-3</option><option>3-5-2</option><option>4-2-3-1</option></select><label>Players (11 lines: goalkeeper first, then defence to attack; optional "number | name")</label><textarea id="lu_names">1 | Goalkeeper
+2 | Defender One
+3 | Defender Two
+4 | Defender Three
+5 | Defender Four
+6 | Midfielder One
+7 | Midfielder Two
+8 | Midfielder Three
+9 | Midfielder Four
+10 | Forward One
+11 | Forward Two</textarea><label>Coach (optional)</label><input type="text" id="lu_coach" value="Coach: Name"></div>
+    <div class="hide" data-t="scorers"><label>Title</label><input type="text" id="sc_title" value="TOP SCORERS"><label>Unit</label><input type="text" id="sc_unit" value="GOALS"><label>Players (name | team | number, max 6)</label><textarea id="sc_rows">Player One | Team A | 9
+Player Two | Team B | 8
+Player Three | Team A | 7
+Player Four | Team C | 6
+Player Five | Team D | 5</textarea></div>
+    <div class="hide" data-t="medals"><label>Title</label><input type="text" id="md_title" value="MEDAL TALLY"><label>Rows (name | gold | silver | bronze, max 6)</label><textarea id="md_rows">Nepal | 12 | 9 | 15
+Team B | 10 | 11 | 8
+Team C | 8 | 7 | 12
+Team D | 5 | 6 | 4</textarea></div>
+    <div class="hide" data-t="h2h"><label>Competition</label><input type="text" id="h_lab" value="MATCH PREVIEW"><div class="row"><div><label>Team A</label><input type="text" id="h_a" value="Team A"></div><div><label>Team B</label><input type="text" id="h_b" value="Team B"></div></div><div class="row"><div><label>Form A (W D L)</label><input type="text" id="h_fa" value="WWDLW"></div><div><label>Form B (W D L)</label><input type="text" id="h_fb" value="LDWWL"></div></div><label>Head to head (A wins | draws | B wins)</label><input type="text" id="h_rec" value="4 | 2 | 4"><label>When &amp; where</label><input type="text" id="h_when" value="Sat, 3:00 PM · Sample Stadium"></div>
+    <div class="hide" data-t="mstats"><label>Top label</label><input type="text" id="st_lab" value="MATCH STATS"><div class="row"><div><label>Team A</label><input type="text" id="st_a" value="Team A"></div><div><label>Team B</label><input type="text" id="st_b" value="Team B"></div></div><label>Stats (label | A | B, max 6)</label><textarea id="st_rows">Possession % | 58 | 42
+Shots | 14 | 9
+On target | 6 | 3
+Corners | 7 | 4
+Fouls | 10 | 13
+Yellow cards | 1 | 3</textarea></div>
+    <label>Date</label><input type="text" id="t_date" value="">
+    <div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="show_logo" checked>Show logo</label><label class="chk"><input type="checkbox" id="show_date" checked>Show date</label></div>
+    <div class="row" style="margin-top:12px"><label class="btn" style="margin:0;color:var(--ink);font-size:14px">📷 Choose photo<input type="file" id="f_img" accept="image/*" hidden></label><button id="todayBtn" type="button">Today</button></div>
+    <label>Photo zoom</label><input type="range" id="zoom" min="30" max="400" value="100">
+    <div class="hint">👆 Drag the photo in the preview to move it anywhere. Pinch or scroll to zoom.</div>
+    <button type="button" id="resetImg" style="margin-top:8px;width:100%">Reset photo position</button>
+    <label>Fade size</label><input type="range" id="fade" min="0" max="200" value="100">
+    <div class="hint">Soft blend between the text area and the photo. Left = sharp edge, right = longer fade.</div>
+    <div class="row" id="s_news" data-t="news breaking split bold">
+      <div><label>Headline size</label><input type="range" id="hs" min="40" max="80" value="62"></div>
+      <div><label>Subtitle size</label><input type="range" id="ss" min="22" max="40" value="29"></div>
+    </div>
+    <div id="s_quote" class="hide" data-t="quote"><label>Quote size</label><input type="range" id="qs" min="34" max="76" value="54"></div>
+    <div class="hint">🔒 Text logo and brand color are locked.</div>
+    <button class="go" id="dl">Download PNG</button>
+    <div id="msg"></div>
+  </div>
+</div>
+
+<script>
+const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+cv.width=W;cv.height=H;let photo=null,pan={x:0,y:0},tpl='news';
+function fit(){const box=$('prevBox'),pad=innerWidth<860?18:26;const aw=Math.max(120,box.clientWidth-pad);const maxH=innerWidth<860?Math.max(200,innerHeight*0.42):1e9;const s=Math.min(aw/W,maxH/H);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
+addEventListener('resize',fit);
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function parse(t){return t.split('\n').map(l=>{const ws=[];let hl=false,cur='';const push=()=>{if(cur){ws.push({t:cur,h:hl});cur=''}};for(const ch of l){if(ch==='*'){push();hl=!hl}else if(ch===' ')push();else cur+=ch}push();return ws})}
+const runsOf=ws=>{const r=[];for(const w of ws){const l=r[r.length-1];if(l&&l.h===w.h)l.t+=' '+w.t;else r.push({t:w.t,h:w.h})}return r};
+function lineW(runs,fs,wt=800){ctx.font=`${wt} ${fs}px ${ff()}`;const pad=fs*.18,sp=ctx.measureText(' ').width;let t=0;runs.forEach((r,i)=>{r.w=ctx.measureText(r.t).width+(r.h?2*pad:0);t+=r.w+(i?sp:0)});return t}
+function wrapHead(paras,fs,maxW=W-60,wt=800){const out=[];for(const ws of paras){if(!ws.length){out.push([]);continue}let cur=[];for(const w of ws){const t=cur.concat([w]);if(cur.length&&lineW(runsOf(t),fs,wt)>maxW){out.push(cur);cur=[w]}else cur=t}out.push(cur)}return out}
+function wrapText(t,font,maxW){ctx.font=font;const out=[];t.split('\n').forEach(p=>{let cur='';p.split(' ').forEach(w=>{const n=cur?cur+' '+w:w;if(cur&&ctx.measureText(n).width>maxW){out.push(cur);cur=w}else cur=n});out.push(cur)});return out}
+
+const showLogo=()=>$('show_logo').checked,showDate=()=>$('show_date').checked,fk=()=>$('fade').value/100;
+function hdr(){
+  ctx.textBaseline='middle';
+  if(showLogo()){ctx.font=`800 46px "Noto Sans Devanagari",${ff()}`;
+  ctx.fillStyle=RED;ctx.fillText('खबर',44,86);const w1=ctx.measureText('खबर').width;
+  ctx.fillStyle=YEL;ctx.fillText('कोचा',44+w1+14,86);}
+  if(showDate()){
+  const dt=$('t_date').value.toUpperCase();ctx.font=`800 27px ${ff()}`;const tw=ctx.measureText(dt).width;
+  const pw=tw+20+34+12+26+6,px=W-44-pw;
+  rr(px,56,pw,60,30);ctx.fillStyle='#fdecee';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=RED;ctx.stroke();
+  ctx.save();ctx.translate(px+3+20,86-17);ctx.scale(34/24,34/24);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.lineCap='round';
+  rr(3,5,18,16,3);ctx.stroke();ctx.stroke(new Path2D('M3 10h18M8 3v4M16 3v4'));ctx.restore();
+  ctx.fillStyle=RED;ctx.font=`800 27px ${ff()}`;ctx.fillText(dt,px+3+20+34+12,87);}
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
+}
+function drawNews(){
+  const ne=lang==='ne',fs=+$('hs').value*(ne?1.1:1),pitch=fs*(ne?1.5:1.28),y0=(showLogo()||showDate()?158:50),ss=+$('ss').value*(ne?1.08:1),slh=ss*(ne?1.55:1.4);
+  const lines=wrapHead(parse($('t_head').value),fs);
+  const sTop=y0+lines.length*pitch+4;
+  const sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-80);
+  const b=sTop+sub.length*slh+6;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  // photo
+  const pt=Math.min(300,b-40),ph=H-pt;
+  ctx.save();ctx.beginPath();ctx.rect(0,pt,W,ph);ctx.clip();
+  if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
+    ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.drawImage(photo,(W-dw)/2+pan.x,pt+(ph-dh)/2+pan.y,dw,dh)}
+  else{ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,pt+ph/2);ctx.textAlign='left'}
+  ctx.restore();
+  // white header + smooth fade
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,b);
+  const FL=320*fk(),g=ctx.createLinearGradient(0,b,0,b+FL+.01);
+  [[0,1],[.1,.97],[.25,.88],[.42,.68],[.6,.42],[.78,.18],[.92,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));
+  ctx.fillStyle=g;ctx.fillRect(0,b,W,FL);
+  hdr();
+  // headline
+  ctx.textBaseline='alphabetic';const pad=fs*.18;
+  lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs),base=y0+i*pitch+fs*(ne?1.12:1);ctx.font=`800 ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=(W-tw)/2;
+    runs.forEach(r=>{if(r.h){ctx.fillStyle=RED;ctx.fillRect(x,base-fs*(ne?1.06:.84),r.w,fs*(ne?1.46:1.08));ctx.fillStyle='#fff';ctx.fillText(r.t,x+pad,base)}else{ctx.fillStyle='#000';ctx.fillText(r.t,x,base)}x+=r.w+sp})});
+  // subtitle
+  ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='#1a1a1a';ctx.textAlign='center';
+  sub.forEach((l,i)=>ctx.fillText(l,W/2,sTop+ss*1.05+i*slh));ctx.textAlign='left';
+}
+
+function drawQuote(){
+  const ne=lang==='ne',fs=+$('qs').value*(ne?1.08:1),pitch=fs*(ne?1.5:1.3),mw=W-120,X=60;
+  const lines=wrapHead(parse($('q_text').value),fs,mw,600);
+  const name=$('q_name').value.toUpperCase(),role=$('q_role').value,nfs=40,rfs=28;
+  const attrH=(name||role)?(24+8+22+(name?nfs:0)+(role?rfs*1.5:0)):0;
+  const markH=110,qH=lines.length*pitch,top=H-70-attrH-qH-markH;
+  const HB=(showLogo()||showDate())?130:0,ph=H-HB;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#e9e3de';ctx.fillRect(0,0,W,H);
+  // photo
+  ctx.save();ctx.beginPath();ctx.rect(0,HB,W,ph);ctx.clip();
+  if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
+    ctx.drawImage(photo,(W-dw)/2+pan.x,HB+(ph-dh)/2+pan.y,dw,dh)}
+  else{ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,HB+ph*0.3);ctx.textAlign='left'}
+  ctx.restore();
+  // dark fade behind the quote
+  const gs=Math.max(HB,top-40-220*fk()),gl=H-gs,p=Math.min(1,(top-40-gs)/gl+0.0001);
+  const g=ctx.createLinearGradient(0,gs,0,H);
+  g.addColorStop(0,'rgba(20,10,6,0)');g.addColorStop(Math.max(.01,p*.5),'rgba(20,10,6,.35)');g.addColorStop(Math.max(.02,p),'rgba(20,10,6,.84)');g.addColorStop(1,'rgba(20,10,6,.95)');
+  ctx.fillStyle=g;ctx.fillRect(0,gs,W,H-gs);
+  // white header band + soft fade
+  if(HB){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HB);
+  const FH=110*fk(),g2=ctx.createLinearGradient(0,HB,0,HB+FH+.01);
+  [[0,1],[.3,.8],[.6,.4],[1,0]].forEach(([q,a])=>g2.addColorStop(q,`rgba(255,255,255,${a})`));
+  ctx.fillStyle=g2;ctx.fillRect(0,HB,W,FH)}
+  hdr();
+  // opening quote mark
+  ctx.textBaseline='alphabetic';ctx.fillStyle=YEL;ctx.font=`800 200px ${ff()}`;ctx.fillText('\u201C',X,top+138);
+  // quote text
+  const pad=fs*.18;
+  lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs,600),base=top+markH+i*pitch+fs*(ne?1.12:1);ctx.font=`600 ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=X;
+    runs.forEach(r=>{if(r.h){ctx.fillStyle=RED;ctx.fillRect(x,base-fs*(ne?1.06:.84),r.w,fs*(ne?1.46:1.08));ctx.fillStyle='#fff';ctx.fillText(r.t,x+pad,base)}else{ctx.fillStyle='#fff';ctx.fillText(r.t,x,base)}x+=r.w+sp})});
+  // attribution
+  if(name||role){let y=top+markH+qH+24;ctx.fillStyle=RED;ctx.fillRect(X,y,90,8);y+=8+22+nfs;
+    if(name){ctx.font=`800 ${nfs}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(name,X,y-6);}
+    if(role){ctx.font=`500 ${rfs}px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.82)';ctx.fillText(role,X,y+(name?rfs*1.2:-nfs));}
+  }
+}
+function hbh(){return (showLogo()||showDate())?130:0}
+function photoAt(pt,gray,pb=H){const ph=pb-pt;ctx.save();ctx.beginPath();ctx.rect(0,pt,W,ph);ctx.clip();ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);
+  if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;ctx.drawImage(photo,(W-dw)/2+pan.x,pt+(ph-dh)/2+pan.y,dw,dh);
+    if(gray){ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.fillRect(0,pt,W,ph)}}
+  else{ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,pt+ph*.3)}
+  ctx.restore();ctx.textAlign='left'}
+function topBand(){const HB=hbh();if(HB){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HB);const FH=110*fk(),g=ctx.createLinearGradient(0,HB,0,HB+FH+.01);[[0,1],[.3,.8],[.6,.4],[1,0]].forEach(([q,a])=>g.addColorStop(q,`rgba(255,255,255,${a})`));ctx.fillStyle=g;ctx.fillRect(0,HB,W,FH)}hdr()}
+function darkFade(top,HB){const gs=Math.max(HB,top-40-220*fk()),gl=H-gs,p=Math.min(1,(top-40-gs)/gl+.0001),g=ctx.createLinearGradient(0,gs,0,H);g.addColorStop(0,'rgba(20,10,6,0)');g.addColorStop(Math.max(.01,p*.5),'rgba(20,10,6,.35)');g.addColorStop(Math.max(.02,p),'rgba(20,10,6,.84)');g.addColorStop(1,'rgba(20,10,6,.95)');ctx.fillStyle=g;ctx.fillRect(0,gs,W,H-gs)}
+function drawRuns(lines,fs,pitch,y0,wt,ne,x0,cx,col,hb,hc){hb=hb||RED;hc=hc||'#fff';const pad=fs*.18;ctx.textBaseline='alphabetic';lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs,wt),base=y0+i*pitch+fs*(ne?1.12:1);ctx.font=`${wt} ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=cx?(W-tw)/2:x0;
+  runs.forEach(r=>{if(r.h){ctx.fillStyle=hb;ctx.fillRect(x,base-fs*(ne?1.06:.84),r.w,fs*(ne?1.46:1.08));ctx.fillStyle=hc;ctx.fillText(r.t,x+pad,base)}else{ctx.fillStyle=col;ctx.fillText(r.t,x,base)}x+=r.w+sp})})}
+function pill(cx,y,h,txt,fnt,bg,fg,stroke){ctx.font=fnt;const w=ctx.measureText(txt).width+56;rr(cx-w/2,y,w,h,h/2);ctx.fillStyle=bg;ctx.fill();if(stroke){ctx.lineWidth=3;ctx.strokeStyle=stroke;ctx.stroke()}ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,cx,y+h/2+2);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function drawBreaking(){
+  const ne=lang==='ne',fs=+$('hs').value*(ne?1.1:1)*.9,pitch=fs*(ne?1.5:1.28),ss=+$('ss').value*(ne?1.08:1),slh=ss*(ne?1.55:1.4),X=50,mw=W-100;
+  const lines=wrapHead(parse($('t_head').value),fs,mw),sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,mw);
+  const tag=$('b_tag').value,tagH=tag?72:0,gap=26,hH=lines.length*pitch,sH=sub.length*slh,top=H-70-sH-hH-gap*2-tagH,HB=hbh();
+  ctx.clearRect(0,0,W,H);photoAt(HB);darkFade(top,HB);topBand();
+  if(tag){ctx.font=`800 34px ${ff()}`;const bw=ctx.measureText(tag).width+44+34+14;rr(X,top,bw,tagH,10);ctx.fillStyle=RED;ctx.fill();
+    ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(X+32,top+tagH/2,10,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(tag,X+56,top+tagH/2+2);ctx.textBaseline='alphabetic'}
+  drawRuns(lines,fs,pitch,top+tagH+gap,800,ne,X,false,'#fff');
+  ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.86)';
+  sub.forEach((l,i)=>ctx.fillText(l,X,top+tagH+gap+hH+gap*.6+ss*1.05+i*slh));
+}
+function drawStat(){
+  const ne=lang==='ne',HB=hbh();ctx.clearRect(0,0,W,H);photoAt(HB);
+  ctx.fillStyle=`rgba(20,10,6,${Math.min(.92,.3+.35*fk())})`;ctx.fillRect(0,HB,W,H-HB);
+  const num=$('s_num').value,lab=$('s_lab').value;let nfs=300;ctx.font=`800 ${nfs}px ${ff()}`;const nw=ctx.measureText(num).width;if(nw>W-120)nfs*=(W-120)/nw;
+  const dfs=ne?42:40,dl=wrapHead(parse($('s_desc').value),dfs,W-140,600),dp=dfs*(ne?1.55:1.35),labH=lab?64:0,labGap=lab?30:0,nH=nfs*.8,bg=40;
+  const total=labH+labGap+nH+bg+8+bg+dl.length*dp,y=HB+(H-HB-total)/2;
+  if(lab)pill(W/2,y,64,lab,`800 32px ${ff()}`,RED,'#fff');
+  ctx.font=`800 ${nfs}px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(num,W/2,y+labH+labGap+nH);ctx.textAlign='left';
+  const by=y+labH+labGap+nH+bg;ctx.fillStyle=RED;ctx.fillRect(W/2-60,by,120,8);
+  drawRuns(dl,dfs,dp,by+8+bg,600,ne,0,true,'#fff');topBand();
+}
+function drawTribute(){
+  const ne=lang==='ne',HB=hbh(),mw=W-120,nm=$('tr_name').value,dates=$('tr_dates').value,tag=$('tr_tag').value;
+  const mfs=ne?34:32,ml=wrapText($('tr_msg').value,`500 ${mfs}px ${ff()}`,mw),mlh=mfs*(ne?1.6:1.45);
+  let nfs=70;ctx.font=`800 ${nfs}px ${ff()}`;const nw=ctx.measureText(nm).width;if(nw>mw)nfs*=mw/nw;
+  const tagH=tag?54:0,dH=dates?64:0,textH=tagH+(tag?22:0)+nfs*1.2+(dates?14+dH:0)+24+ml.length*mlh,top=H-60-textH;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);photoAt(HB,true);
+  const gs=Math.max(HB,top-10-380*fk()),g=ctx.createLinearGradient(0,gs,0,top-10+.01);[[0,0],[.35,.3],[.7,.8],[1,1]].forEach(([q,a])=>g.addColorStop(q,`rgba(255,255,255,${a})`));
+  ctx.fillStyle=g;ctx.fillRect(0,gs,W,top-10-gs+2);ctx.fillStyle='#fff';ctx.fillRect(0,top-10,W,H-top+10);topBand();
+  let y=top;if(tag){pill(W/2,y,tagH,tag,`800 28px ${ff()}`,'#241810','#fff');y+=tagH+22}
+  ctx.font=`800 ${nfs}px ${ff()}`;ctx.fillStyle='#000';ctx.textAlign='center';ctx.fillText(nm,W/2,y+nfs*(ne?1.05:.95));y+=nfs*1.2;
+  if(dates){y+=14;pill(W/2,y,dH,dates,`800 30px ${ff()}`,'#fdecee',RED,RED);y+=dH}
+  y+=24;ctx.font=`500 ${mfs}px ${ff()}`;ctx.fillStyle='#333';ctx.textAlign='center';ml.forEach((l,i)=>ctx.fillText(l,W/2,y+mfs*1.05+i*mlh));ctx.textAlign='left';
+}
+function dimPhoto(HB){ctx.clearRect(0,0,W,H);photoAt(HB);ctx.fillStyle=`rgba(20,10,6,${Math.min(.92,.3+.35*fk())})`;ctx.fillRect(0,HB,W,H-HB)}
+function drawEvent(){
+  const ne=lang==='ne',HB=hbh(),X=50,mw=W-100;
+  let fs=66,lines;do{lines=wrapHead(parse($('e_title').value),fs,mw);if(lines.length<=4)break;fs-=4}while(fs>40);
+  const pitch=fs*(ne?1.5:1.28),rows=[[ne?'मिति र समय':'DATE & TIME',$('e_when').value],[ne?'स्थान':'VENUE',$('e_where').value]].filter(r=>r[1]);
+  const cta=$('e_cta').value,rowH=84,rg=22,gap=34,ctaH=cta?72:0,top=H-70-(lines.length*pitch+gap+rows.length*(rowH+rg)+ctaH);
+  ctx.clearRect(0,0,W,H);photoAt(HB);darkFade(top,HB);topBand();
+  drawRuns(lines,fs,pitch,top,800,ne,X,false,'#fff');
+  let y=top+lines.length*pitch+gap;ctx.textBaseline='alphabetic';
+  rows.forEach(([l,v])=>{ctx.fillStyle=YEL;ctx.fillRect(X,y,8,rowH);ctx.font=`800 24px ${ff()}`;ctx.fillText(l,X+28,y+26);
+    let vf=38;ctx.font=`600 ${vf}px ${ff()}`;const w=ctx.measureText(v).width;if(w>mw-28)vf*=(mw-28)/w;ctx.font=`600 ${vf}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(v,X+28,y+rowH-8);y+=rowH+rg});
+  if(cta){ctx.font=`800 30px ${ff()}`;const w=ctx.measureText(cta).width+56;pill(X+w/2,y,ctaH,cta,`800 30px ${ff()}`,RED,'#fff')}
+}
+function drawSports(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('sp_lab').value,A=$('sp_a').value,B=$('sp_b').value,st=$('sp_st').value,sc=`${$('sp_sa').value} – ${$('sp_sb').value}`;
+  let sf=190;ctx.font=`800 ${sf}px ${ff()}`;const sw=ctx.measureText(sc).width;if(sw>400)sf*=400/sw;
+  const nf=ne?46:44,nl=nf*(ne?1.5:1.25),cA=wrapText(A,`800 ${nf}px ${ff()}`,320).slice(0,3),cB=wrapText(B,`800 ${nf}px ${ff()}`,320).slice(0,3);
+  const dl=wrapHead(parse($('sp_desc').value),38,W-140,600),dp=38*(ne?1.55:1.35),labH=lab?64:0,stH=st?60:0,rowH=Math.max(sf*.9,Math.max(cA.length,cB.length)*nl);
+  const total=labH+(lab?50:0)+rowH+(st?36+stH:0)+36+dl.length*dp;let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  const cy=y+rowH/2;ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillStyle=YEL;ctx.font=`800 ${sf}px ${ff()}`;ctx.fillText(sc,W/2,cy+sf*.04);
+  ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle='#fff';[[cA,190],[cB,W-190]].forEach(([ls,cx])=>ls.forEach((l,i)=>ctx.fillText(l,cx,cy+(i-(ls.length-1)/2)*nl)));
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';y+=rowH;
+  if(st){y+=36;pill(W/2,y,stH,st,`800 30px ${ff()}`,YEL,'#241810');y+=stH}
+  drawRuns(dl,38,dp,y+36,600,ne,0,true,'#fff');topBand();
+}
+function drawPoll(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  let fs=70,lines;do{lines=wrapHead(parse($('p_q').value),fs,W-120);if(lines.length<=4)break;fs-=4}while(fs>40);
+  const pitch=fs*(ne?1.5:1.28),opts=$('p_opts').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4),cta=$('p_cta').value,bh=96,bg=20,gap=50;
+  const total=lines.length*pitch+gap+opts.length*(bh+bg)-bg+(cta?90:0);let y=HB+(H-HB-total)/2;
+  drawRuns(lines,fs,pitch,y,800,ne,0,true,'#fff');y+=lines.length*pitch+gap;
+  const L=ne?['क','ख','ग','घ']:['A','B','C','D'];
+  opts.forEach((o,i)=>{rr(60,y,W-120,bh,bh/2);ctx.fillStyle='rgba(255,255,255,.96)';ctx.fill();ctx.fillStyle=RED;ctx.beginPath();ctx.arc(108,y+bh/2,32,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.font=`800 32px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(L[i],108,y+bh/2+2);
+    ctx.textAlign='left';let f=38;ctx.font=`600 ${f}px ${ff()}`;const mw=W-254,w=ctx.measureText(o).width;if(w>mw)f*=mw/w;ctx.font=`600 ${f}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(o,164,y+bh/2+2);y+=bh+bg});
+  ctx.textBaseline='alphabetic';
+  if(cta){y+=30-bg;ctx.font=`600 34px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(cta,W/2,y+34);ctx.textAlign='left'}
+  topBand();
+}
+function drawList(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const items=$('l_items').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,5),title=$('l_title').value,fs=40,pl=fs*(ne?1.55:1.3);
+  const wr=items.map(t=>wrapText(t,`600 ${fs}px ${ff()}`,W-280)),rh=wr.map(l=>Math.max(80,l.length*pl)),rg=44,tH=title?64:0,tg=title?56:0;
+  const total=tH+tg+rh.reduce((a,b)=>a+b,0)+Math.max(0,rh.length-1)*rg;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,tH,title,`800 32px ${ff()}`,RED,'#fff');y+=tH+tg}
+  items.forEach((t,i)=>{const h=rh[i];ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(100,y+40,40,0,7);ctx.fill();
+    ctx.fillStyle='#241810';ctx.font=`800 40px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ne?String(i+1).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(i+1),100,y+42);
+    ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.font=`600 ${fs}px ${ff()}`;ctx.fillStyle='#fff';const off=(h-wr[i].length*pl)/2;wr[i].forEach((l,j)=>ctx.fillText(l,160,y+off+j*pl+fs*(ne?1.1:1)));
+    y+=h;if(i<items.length-1){ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(60,y+rg/2-1,W-120,2);y+=rg}});
+  topBand();
+}
+function drawFact(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const V={false:[ne?'असत्य':'FALSE','#d62839'],true:[ne?'सत्य':'TRUE','#1f9d55'],mislead:[ne?'भ्रामक':'MISLEADING',YEL],unver:[ne?'पुष्टि भएन':'UNVERIFIED','#aab0b6']}[$('fc_v').value];
+  const lab=$('fc_lab').value,fs=50,cp=fs*(ne?1.5:1.3),cl=wrapHead(parse($('fc_claim').value),fs,W-160,600),ef=36,ep=ef*(ne?1.55:1.4),ex=wrapHead(parse($('fc_exp').value),ef,W-160,500);
+  let sf=100;ctx.font=`800 ${sf}px ${ff()}`;const vw=ctx.measureText(V[0]).width;if(vw>W-300)sf*=(W-300)/vw;const sh=sf*1.6,sw=Math.min(W-160,ctx.measureText(V[0]).width*sf/Math.max(sf,1)+90);
+  const labH=lab?64:0,cH=34+cl.length*cp,total=labH+(lab?44:0)+cH+56+sh+56+ex.length*ep;let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 32px ${ff()}`,RED,'#fff');y+=108}
+  ctx.textBaseline='alphabetic';ctx.font=`800 26px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(ne?'दाबी':'THE CLAIM',W/2,y+24);ctx.textAlign='left';
+  drawRuns(cl,fs,cp,y+34,600,ne,0,true,'#fff');y+=cH+56;
+  ctx.save();ctx.translate(W/2,y+sh/2);ctx.rotate(-.07);ctx.font=`800 ${sf}px ${ff()}`;const bw=ctx.measureText(V[0]).width+90;
+  rr(-bw/2,-sh/2,bw,sh,20);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();ctx.lineWidth=10;ctx.strokeStyle=V[1];ctx.stroke();
+  ctx.fillStyle=V[1];ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(V[0],0,sf*.04);ctx.restore();ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  y+=sh+56;drawRuns(ex,ef,ep,y,500,ne,0,true,'rgba(255,255,255,.92)');topBand();
+}
+function drawMarket(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=$('m_rows').value.split('\n').filter(l=>l.trim()).slice(0,6).map(l=>l.split('|').map(x=>x.trim())),title=$('m_title').value,note=$('m_note').value;
+  const bh=96,bg=18,tH=title?64:0,total=tH+(title?50:0)+rows.length*(bh+bg)-bg+(note?70:0);let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  rows.forEach(([n,v='',c=''])=>{rr(60,y,W-120,bh,24);ctx.fillStyle='rgba(255,255,255,.96)';ctx.fill();ctx.textBaseline='middle';ctx.textAlign='right';
+    let x=W-60-34;if(c){ctx.font=`800 30px ${ff()}`;ctx.fillStyle=c[0]==='-'?RED:c[0]==='+'?'#1f9d55':'#666';ctx.fillText(c,x,y+bh/2+2);x-=ctx.measureText(c).width+30}
+    ctx.font=`800 36px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(v,x,y+bh/2+2);const vw=ctx.measureText(v).width;
+    ctx.textAlign='left';const mw=x-vw-60-34-24;let f=34;ctx.font=`600 ${f}px ${ff()}`;const w=ctx.measureText(n).width;if(w>mw)f*=Math.max(.5,mw/w);ctx.font=`600 ${f}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(n,94,y+bh/2+2);y+=bh+bg});
+  ctx.textBaseline='alphabetic';if(note){ctx.font=`500 28px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(note,W/2,y+30);ctx.textAlign='left'}
+  topBand();
+}
+function drawGreet(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const t=$('g_title').value;let fs=170,tl;do{tl=wrapText(t,`800 ${fs}px ${ff()}`,W-120);if(tl.length<=2)break;fs-=6}while(fs>60);
+  const tp=fs*(ne?1.35:1.15),sf=44,sp=sf*(ne?1.55:1.4),sl=wrapHead(parse($('g_sub').value),sf,W-160,600),from=$('g_from').value;
+  const total=8+40+tl.length*tp+40+8+40+sl.length*sp+(from?50+40:0);let y=HB+(H-HB-total)/2;
+  ctx.fillStyle=YEL;ctx.fillRect(W/2-60,y,120,8);y+=48;
+  ctx.font=`800 ${fs}px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.textBaseline='alphabetic';tl.forEach((l,i)=>ctx.fillText(l,W/2,y+i*tp+fs*(ne?1.1:.95)));ctx.textAlign='left';
+  y+=tl.length*tp+40;ctx.fillStyle=RED;ctx.fillRect(W/2-60,y,120,8);y+=48;
+  drawRuns(sl,sf,sp,y,600,ne,0,true,'#fff');y+=sl.length*sp+50;
+  if(from){ctx.font=`500 34px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.85)';ctx.textAlign='center';ctx.fillText(from,W/2,y+34);ctx.textAlign='left'}
+  topBand();
+}
+function drawWeather(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const city=$('w_city').value,temp=$('w_temp').value,cond=$('w_cond').value,days=$('w_days').value.split('\n').filter(l=>l.trim()).slice(0,4).map(l=>l.split('|').map(x=>x.trim()));
+  let tf=270;ctx.font=`800 ${tf}px ${ff()}`;const tw=ctx.measureText(temp).width;if(tw>W-120)tf*=(W-120)/tw;
+  const cH=230,total=(city?64+44:0)+tf*.8+(cond?30+56:0)+(days.length?60+cH:0);let y=HB+(H-HB-total)/2;
+  if(city){pill(W/2,y,64,city,`800 32px ${ff()}`,RED,'#fff');y+=108}
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=`800 ${tf}px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(temp,W/2,y+tf*.8);y+=tf*.8;
+  if(cond){ctx.font=`600 48px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(cond,W/2,y+30+44);y+=86}
+  if(days.length){y+=60;const n=days.length,g=20,cw=(W-120-(n-1)*g)/n;
+    days.forEach(([d,t,c=''],i)=>{const x=60+i*(cw+g);rr(x,y,cw,cH,24);ctx.fillStyle='rgba(255,255,255,.96)';ctx.fill();
+      ctx.fillStyle=RED;ctx.font=`800 30px ${ff()}`;ctx.fillText(d,x+cw/2,y+54);
+      ctx.fillStyle='#241810';ctx.font=`800 60px ${ff()}`;ctx.fillText(t,x+cw/2,y+130);
+      ctx.fillStyle='#555';wrapText(c,`500 26px ${ff()}`,cw-30).slice(0,2).forEach((l,j)=>{ctx.font=`500 26px ${ff()}`;ctx.fillText(l,x+cw/2,y+174+j*34)})})}
+  ctx.textAlign='left';topBand();
+}
+const nd=t=>parseFloat(String(t).replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)).replace(/[^\d.]/g,''))||0;
+function drawSplit(){
+  const ne=lang==='ne',fs=+$('hs').value*(ne?1.1:1)*.92,pitch=fs*(ne?1.5:1.28),ss=+$('ss').value*(ne?1.08:1),slh=ss*(ne?1.55:1.4),X=56,mw=W-112,HB=hbh();
+  const lines=wrapHead(parse($('t_head').value),fs,mw),sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,mw),pad=64;
+  const P=Math.max(H-(pad+lines.length*pitch+(sub.length?26+sub.length*slh:0)+pad),HB+380);
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);photoAt(HB,false,P);
+  const g=ctx.createLinearGradient(0,P-60,0,H);g.addColorStop(0,'#b81d30');g.addColorStop(1,'#721120');
+  ctx.fillStyle=YEL;ctx.beginPath();ctx.moveTo(0,P-18);ctx.lineTo(W,P-64);ctx.lineTo(W,P-46);ctx.lineTo(0,P);ctx.fill();
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,P);ctx.lineTo(W,P-46);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+  topBand();drawRuns(lines,fs,pitch,P+pad-8,800,ne,X,false,'#fff',YEL,'#241810');
+  ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.9)';sub.forEach((l,i)=>ctx.fillText(l,X,P+pad-8+lines.length*pitch+26+ss*1.05+i*slh));
+}
+function drawBold(){
+  const ne=lang==='ne',HB=hbh(),ss=+$('ss').value*(ne?1.08:1)*1.1,slh=ss*(ne?1.55:1.4);
+  ctx.clearRect(0,0,W,H);const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#b81d30');g.addColorStop(1,'#6a0f1e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(photo){const ph=H-HB,z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;ctx.save();ctx.beginPath();ctx.rect(0,HB,W,ph);ctx.clip();ctx.globalAlpha=.22;ctx.drawImage(photo,(W-dw)/2+pan.x,HB+(ph-dh)/2+pan.y,dw,dh);ctx.restore()}
+  ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.arc(W-80,H-120,330,0,7);ctx.fill();ctx.beginPath();ctx.arc(60,HB+120,200,0,7);ctx.fill();
+  const sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-140),sH=sub.length?(40+8+36+sub.length*slh):0,avail=H-HB-240-sH;
+  let fs=150,lines,pitch;do{lines=wrapHead(parse($('t_head').value),fs,W-120);pitch=fs*(ne?1.5:1.25);if(lines.length*pitch<=avail)break;fs-=4}while(fs>44);
+  let y=HB+(H-HB-(lines.length*pitch+sH))/2;
+  drawRuns(lines,fs,pitch,y,800,ne,0,true,'#fff',YEL,'#241810');y+=lines.length*pitch;
+  if(sub.length){y+=40;ctx.fillStyle=YEL;ctx.fillRect(W/2-60,y,120,8);y+=44;ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.92)';ctx.textAlign='center';sub.forEach((l,i)=>ctx.fillText(l,W/2,y+ss*1.05+i*slh));ctx.textAlign='left'}
+  if(HB){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,HB)}hdr();
+}
+function drawVote(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=$('v_rows').value.split('\n').filter(l=>l.trim()).slice(0,4).map(l=>l.split('|').map(x=>x.trim())),title=$('v_title').value,note=$('v_note').value;
+  const nums=rows.map(r=>nd(r[2])),sum=nums.reduce((a,b)=>a+b,0),mx=Math.max(...nums,1),den=(sum>=99&&sum<=101)?100:mx,rh=150,tH=title?64:0;
+  const total=tH+(title?56:0)+rows.length*rh+(note?64:0);let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=120}
+  rows.forEach((r,i)=>{ctx.textBaseline='alphabetic';ctx.font=`800 42px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[0]||'',70,y+44);const nw=ctx.measureText(r[0]||'').width;
+    if(r[1]){ctx.font=`500 28px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(r[1],70+nw+20,y+44)}
+    ctx.font=`800 56px ${ff()}`;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(r[2]||'',W-70,y+50);ctx.textAlign='left';
+    rr(70,y+70,W-140,34,17);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fill();const bw=Math.max(34,(W-140)*Math.min(1,nums[i]/den));rr(70,y+70,bw,34,17);ctx.fillStyle=nums[i]===mx?YEL:RED;ctx.fill();y+=rh});
+  if(note){ctx.font=`500 28px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(note,W/2,y+26);ctx.textAlign='left'}
+  topBand();
+}
+function drawTime(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=$('tl_rows').value.split('\n').filter(l=>l.trim()).slice(0,5).map(l=>{const i=l.indexOf('|');return i<0?['',l.trim()]:[l.slice(0,i).trim(),l.slice(i+1).trim()]}),title=$('tl_title').value;
+  const fs=38,pl=fs*(ne?1.55:1.3),tx=330,wr=rows.map(r=>wrapText(r[1],`600 ${fs}px ${ff()}`,W-60-tx)),rh=wr.map(l=>Math.max(80,l.length*pl)),gap=54,tH=title?64:0;
+  const total=tH+(title?60:0)+rh.reduce((a,b)=>a+b,0)+Math.max(0,rows.length-1)*gap;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=tH+60}
+  const dy=i=>0;let y1=y+fs*.62,y2=y1;{let t=y;rh.forEach((h,i)=>{if(i===rows.length-1)y2=t+fs*.62;t+=h+gap})}
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(278,y1,4,y2-y1);
+  rows.forEach((r,i)=>{const cy=y+fs*.62;ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(280,cy,18,0,7);ctx.fill();ctx.fillStyle='#241810';ctx.beginPath();ctx.arc(280,cy,7,0,7);ctx.fill();
+    ctx.font=`800 34px ${ff()}`;ctx.fillStyle=YEL;ctx.textBaseline='middle';ctx.fillText(r[0],60,cy+2);ctx.textBaseline='alphabetic';
+    ctx.font=`600 ${fs}px ${ff()}`;ctx.fillStyle='#fff';const off=(rh[i]-wr[i].length*pl)/2;wr[i].forEach((l,j)=>ctx.fillText(l,tx,y+off+j*pl+fs*(ne?1.1:1)));y+=rh[i]+gap});
+  topBand();
+}
+function drawNotice(){
+  const ne=lang==='ne',HB=hbh();ctx.clearRect(0,0,W,H);ctx.fillStyle='#f1eae1';ctx.fillRect(0,0,W,H);
+  const cx0=50,cy0=HB?HB+30:50,cw=W-100,ch=H-cy0-50,pad=56,iw=cw-2*pad;
+  ctx.save();ctx.shadowColor='rgba(60,30,10,.18)';ctx.shadowBlur=40;ctx.shadowOffsetY=10;rr(cx0,cy0,cw,ch,28);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+  ctx.save();rr(cx0,cy0,cw,ch,28);ctx.clip();
+  const lab=$('n_label').value,foot=$('n_foot').value,sh=lab?120:0;
+  if(lab){ctx.fillStyle=RED;ctx.fillRect(cx0,cy0,cw,sh);ctx.fillStyle=YEL;ctx.fillRect(cx0,cy0+sh,cw,10);ctx.fillStyle='#fff';ctx.font=`800 44px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lab,W/2,cy0+sh/2+2);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+  const fh=foot?96:0;if(foot){ctx.fillStyle=YEL;ctx.fillRect(cx0,cy0+ch-fh,cw,fh);ctx.fillStyle='#241810';ctx.font=`800 32px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(foot,W/2,cy0+ch-fh/2+2);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+  ctx.restore();
+  let y=cy0+sh+(lab?10:0)+54,fs=64,tl,tp;do{tl=wrapHead(parse($('n_title').value),fs,iw);tp=fs*(ne?1.5:1.28);if(tl.length<=4)break;fs-=4}while(fs>40);
+  drawRuns(tl,fs,tp,y,800,ne,cx0+pad,false,'#241810');y+=tl.length*tp+30;
+  const bf=34,bp=bf*(ne?1.6:1.45);ctx.font=`500 ${bf}px ${ff()}`;ctx.fillStyle='#444';wrapText($('n_body').value,`500 ${bf}px ${ff()}`,iw).forEach((l,i)=>{ctx.font=`500 ${bf}px ${ff()}`;ctx.fillText(l,cx0+pad,y+bf+i*bp)});
+  y+=wrapText($('n_body').value,`500 ${bf}px ${ff()}`,iw).length*bp+40;
+  $('n_info').value.split('\n').filter(l=>l.trim()).slice(0,4).forEach(l=>{const i=l.indexOf('|'),k=i<0?'':l.slice(0,i).trim(),v=i<0?l.trim():l.slice(i+1).trim();
+    ctx.fillStyle='#e6ddd2';ctx.fillRect(cx0+pad,y,iw,2);ctx.textBaseline='middle';ctx.font=`800 26px ${ff()}`;ctx.fillStyle=RED;ctx.fillText(k.toUpperCase(),cx0+pad,y+44);
+    let f=34;ctx.font=`600 ${f}px ${ff()}`;const mw=iw-230,w=ctx.measureText(v).width;if(w>mw)f*=mw/w;ctx.font=`600 ${f}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(v,cx0+pad+230,y+44);ctx.textBaseline='alphabetic';y+=88});
+  topBand();
+}
+const PAL=['#a8192b',YEL,'#3b7dd8','#2f9e6b','#8e5bd6','#d9673a','#7a8794'];
+const fmt=n=>{try{return Math.round(n).toLocaleString(lang==='ne'?'ne-NP':'en-IN')}catch(e){return String(Math.round(n))}};
+const lines3=(id,n)=>$(id).value.split('\n').filter(l=>l.trim()).slice(0,n).map(l=>l.split('|').map(x=>x.trim()));
+function drawCwin(){
+  const ne=lang==='ne',HB=hbh(),X=56,P=Math.round(H*.43);
+  const win=$('c_st').value==='win',rows=lines3('c_rows',3),vt=nd($('c_votes').value),second=rows.length?nd(rows[0][2]):0;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#241810';ctx.fillRect(0,0,W,H);photoAt(HB,false,P+120);
+  const gs=P-40-260*fk(),g=ctx.createLinearGradient(0,gs,0,P+120);g.addColorStop(0,'rgba(36,24,16,0)');g.addColorStop(.75,'rgba(36,24,16,.92)');g.addColorStop(1,'#241810');ctx.fillStyle=g;ctx.fillRect(0,Math.max(HB,gs),W,P+120-Math.max(HB,gs));
+  topBand();
+  const lab=$('c_lab').value,cons=$('c_cons').value;ctx.textBaseline='alphabetic';
+  ctx.font=`800 28px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(lab.toUpperCase(),X,P-4);
+  let cf=72;ctx.font=`800 ${cf}px ${ff()}`;const cw=ctx.measureText(cons).width;if(cw>W-2*X)cf*=(W-2*X)/cw;ctx.font=`800 ${cf}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(cons,X,P+cf*.9+8);
+  let y=P+cf+70;const stT=win?(ne?'विजयी':'WINNER'):(ne?'अग्रता':'LEADING');ctx.font=`800 26px ${ff()}`;const stW=ctx.measureText(stT).width+56;pill(X+stW/2,y,56,stT,`800 26px ${ff()}`,win?'#1f9d55':YEL,win?'#fff':'#241810');
+  ctx.font=`800 26px ${ff()}`;const sw=ctx.measureText(win?(ne?'विजयी':'WINNER'):(ne?'अग्रता':'LEADING')).width+56;
+  y+=56+88;let nf=64;const nm=$('c_name').value,vtxt=$('c_votes').value;ctx.font=`800 56px ${ff()}`;const vw=ctx.measureText(vtxt).width;
+  ctx.font=`800 ${nf}px ${ff()}`;const nw=ctx.measureText(nm).width,mx=W-2*X-vw-30;if(nw>mx)nf*=mx/nw;ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(nm,X,y);
+  ctx.textAlign='right';ctx.font=`800 56px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(vtxt,W-X,y);ctx.font=`500 24px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText(ne?'मत':'VOTES',W-X,y+30);ctx.textAlign='left';
+  y+=34;ctx.font=`600 36px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText($('c_party').value,X,y+16);y+=56;
+  if(win&&second&&vt>second){rr(X,y,W-2*X,64,16);ctx.fillStyle='rgba(242,169,0,.16)';ctx.fill();ctx.font=`700 30px ${ff()}`;ctx.fillStyle=YEL;ctx.textBaseline='middle';ctx.textAlign='center';ctx.fillText((ne?'मत अन्तर: ':'Winning margin: ')+fmt(vt-second),W/2,y+34);ctx.textAlign='left';ctx.textBaseline='alphabetic';y+=64+30}else y+=10;
+  rows.forEach(r=>{ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(X,y,W-2*X,2);ctx.textBaseline='middle';ctx.font=`600 34px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[0]||'',X,y+48);const w=ctx.measureText(r[0]||'').width;
+    ctx.font=`500 26px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.65)';ctx.fillText(r[1]||'',X+w+18,y+50);ctx.textAlign='right';ctx.font=`800 38px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[2]||'',W-X,y+48);ctx.textAlign='left';ctx.textBaseline='alphabetic';y+=92});
+}
+function drawTally(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('t2_rows',6),title=$('t2_title').value,sub=$('t2_sub').value,total=nd($('t2_total').value)||275,maj=nd($('t2_maj').value)||Math.floor(total/2)+1;
+  const tot=rows.map(r=>nd(r[1])+nd(r[2])),dec=tot.reduce((a,b)=>a+b,0),rh=118,bx=70,bw=W-140;
+  const full=(title?64+16:0)+(sub?44:0)+50+rows.length*rh+70;let y=HB+(H-HB-full)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=80}
+  if(sub){ctx.font=`600 28px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(sub,W/2,y+30);ctx.textAlign='left';y+=44}
+  y+=50;const top=y,mx=bx+bw*Math.min(1,maj/total);
+  rows.forEach((r,i)=>{const col=PAL[i%PAL.length],a=nd(r[1]),b=nd(r[2]);ctx.textBaseline='alphabetic';ctx.font=`800 38px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[0]||'',bx,y+38);
+    ctx.textAlign='right';ctx.font=`800 56px ${ff()}`;ctx.fillText(fmt(tot[i]),W-bx,y+46);ctx.textAlign='left';
+    rr(bx,y+60,bw,32,16);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fill();
+    const w1=bw*Math.min(1,a/total),w2=bw*Math.min(1,tot[i]/total);ctx.save();rr(bx,y+60,bw,32,16);ctx.clip();ctx.fillStyle=col;ctx.globalAlpha=.55;ctx.fillRect(bx,y+60,Math.max(w2,tot[i]?32:0),32);ctx.globalAlpha=1;ctx.fillRect(bx,y+60,Math.max(w1,a?32:0),32);ctx.restore();y+=rh});
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(mx,top+52);ctx.lineTo(mx,y-14);ctx.stroke();ctx.setLineDash([]);
+  ctx.font=`700 24px ${ff()}`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText((ne?'बहुमत ':'Majority ')+fmt(maj),Math.min(Math.max(mx,150),W-150),top+34);
+  ctx.font=`600 28px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText((ne?'घोषित: ':'Declared: ')+fmt(dec)+(ne?' / ':' of ')+fmt(total)+(ne?'  ·  गाढा = प्रत्यक्ष, हल्का = समानुपातिक':'  ·  solid = FPTP, light = PR'),W/2,y+30);ctx.textAlign='left';
+  topBand();
+}
+function drawLocal(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('lc_lab').value,place=$('lc_place').value,note=$('lc_note').value,cards=[['lc_r1','lc_p1'],['lc_r2','lc_p2']].map(([a,b])=>[$(a).value,...$(b).value.split('|').map(x=>x.trim())]).filter(c=>c[0]||c[1]);
+  let pf=64;ctx.font=`800 ${pf}px ${ff()}`;let pl=wrapText(place,ctx.font,W-120);while(pl.length>2&&pf>40){pf-=4;pl=wrapText(place,`800 ${pf}px ${ff()}`,W-120)}
+  const pp=pf*(ne?1.4:1.2),ch=250,gap=28,total=(lab?64+34:0)+pl.length*pp+44+cards.length*(ch+gap)-gap+(note?70:0);let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 30px ${ff()}`,RED,'#fff');y+=98}
+  ctx.font=`800 ${pf}px ${ff()}`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';pl.forEach((l,i)=>ctx.fillText(l,W/2,y+i*pp+pf*(ne?1.05:.92)));ctx.textAlign='left';y+=pl.length*pp+44;
+  cards.forEach(([role,nm='',party='',votes=''])=>{rr(60,y,W-120,ch,28);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();
+    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(60+34+72,y+ch/2,72,0,7);ctx.fill();ctx.lineWidth=6;ctx.strokeStyle=YEL;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font=`800 76px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Array.from(nm)[0]||'',60+34+72,y+ch/2+4);ctx.textAlign='left';
+    const tx=60+34+144+34;ctx.font=`800 26px ${ff()}`;ctx.fillStyle=RED;ctx.fillText((role||'').toUpperCase(),tx,y+52);
+    let nf=44;ctx.font=`800 ${nf}px ${ff()}`;const nw=ctx.measureText(nm).width,mx=W-60-34-tx-(votes?210:0);if(nw>mx)nf*=mx/nw;ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(nm,tx,y+112);
+    ctx.font=`600 30px ${ff()}`;ctx.fillStyle='#666';ctx.fillText(party,tx,y+170);
+    if(votes){ctx.textAlign='right';ctx.font=`800 52px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(votes,W-60-34,y+ch/2-4);ctx.font=`500 24px ${ff()}`;ctx.fillStyle='#888';ctx.fillText(ne?'मत':'VOTES',W-60-34,y+ch/2+40);ctx.textAlign='left'}
+    ctx.textBaseline='alphabetic';y+=ch+gap});
+  if(note){ctx.font=`600 30px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(note,W/2,y-gap+60);ctx.textAlign='left'}
+  topBand();
+}
+function drawPR(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('pr_rows',6),title=$('pr_title').value,note=$('pr_note').value,vs=rows.map(r=>nd(r[1])),sum=vs.reduce((a,b)=>a+b,0)||1,R=250,r0=150,lh=64;
+  const total=(title?64+54:0)+R*2+50+rows.length*lh+(note?64:0);let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=118}
+  const cx=W/2,cy=y+R;let a=-Math.PI/2;ctx.lineWidth=R-r0;
+  rows.forEach((r,i)=>{const da=vs[i]/sum*Math.PI*2;if(da>0){ctx.strokeStyle=PAL[i%PAL.length];ctx.beginPath();ctx.arc(cx,cy,(R+r0)/2,a+.012,a+da-.012);ctx.stroke()}a+=da});
+  ctx.textAlign='center';ctx.font=`800 56px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(fmt(sum),cx,cy+10);ctx.font=`500 24px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillText(ne?'कुल मत':'TOTAL VOTES',cx,cy+48);ctx.textAlign='left';
+  y+=R*2+50;
+  rows.forEach((r,i)=>{ctx.fillStyle=PAL[i%PAL.length];ctx.beginPath();ctx.arc(90,y+lh/2,14,0,7);ctx.fill();ctx.textBaseline='middle';ctx.font=`700 36px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[0]||'',126,y+lh/2+2);
+    ctx.textAlign='right';ctx.font=`800 36px ${ff()}`;ctx.fillText((vs[i]/sum*100).toFixed(1).replace(/\.0$/,'')+'%',W-340+90,y+lh/2+2);
+    ctx.font=`700 34px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(r[2]?r[2]+(ne?' सिट':' seats'):'',W-70,y+lh/2+2);ctx.textAlign='left';ctx.textBaseline='alphabetic';y+=lh});
+  if(note){ctx.font=`500 28px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(note,W/2,y+40);ctx.textAlign='left'}
+  topBand();
+}
+function drawProv(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('pv_rows',7),title=$('pv_title').value,n=rows.length,cw=(W-120-24)/2,ch=190,gap=24,nr=Math.ceil(n/2);
+  const total=(title?64+50:0)+nr*ch+(nr-1)*gap;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  rows.forEach((r,i)=>{const row=Math.floor(i/2),alone=(n%2===1&&i===n-1),x=alone?(W-cw)/2:60+(i%2)*(cw+24),yy=y+row*(ch+gap);
+    rr(x,yy,cw,ch,24);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();ctx.save();rr(x,yy,cw,ch,24);ctx.clip();ctx.fillStyle=RED;ctx.fillRect(x,yy,cw,58);ctx.restore();
+    ctx.textAlign='center';ctx.textBaseline='middle';let f=28;ctx.font=`800 ${f}px ${ff()}`;const w=ctx.measureText(r[0]||'').width;if(w>cw-30)f*=(cw-30)/w;ctx.font=`800 ${f}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[0]||'',x+cw/2,yy+31);
+    f=38;ctx.font=`800 ${f}px ${ff()}`;const w2=ctx.measureText(r[1]||'').width;if(w2>cw-30)f*=(cw-30)/w2;ctx.font=`800 ${f}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(r[1]||'',x+cw/2,yy+110);
+    ctx.font=`500 26px ${ff()}`;ctx.fillStyle='#777';ctx.fillText(r[2]||'',x+cw/2,yy+156);ctx.textAlign='left';ctx.textBaseline='alphabetic'});
+  topBand();
+}
+function drawCount(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const T={local:[ne?'स्थानीय तह निर्वाचन':'LOCAL LEVEL ELECTION'],prov:[ne?'प्रदेशसभा निर्वाचन':'PROVINCIAL ASSEMBLY ELECTION'],both:[ne?'स्थानीय तथा प्रदेश निर्वाचन':'LOCAL & PROVINCIAL ELECTIONS']}[$('u_type').value][0];
+  const lab=(T+' '+$('u_year').value).trim(),dv=$('u_date').value;let n=null,dstr='';
+  if(dv){const t=new Date(dv+'T00:00:00'),now=new Date();now.setHours(0,0,0,0);n=Math.round((t-now)/864e5);try{dstr=t.toLocaleDateString(ne?'ne-NP':'en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}catch(e){dstr=dv}}
+  dstr=$('u_dtext').value.trim()||dstr||(ne?'मिति घोषणा हुन बाँकी':'Date to be announced');
+  const big=n===null||n<0?'—':n===0?(ne?'आज':'TODAY'):fmt(n),cap=n>0?(ne?'दिन बाँकी':'DAYS TO GO'):'',note=$('u_note').value;
+  let nf=340;ctx.font=`800 ${nf}px ${ff()}`;const bw=ctx.measureText(big).width;if(bw>W-120)nf*=(W-120)/bw;
+  let df=48;ctx.font=`800 ${df}px ${ff()}`;const dw=ctx.measureText(dstr).width;if(dw>W-120)df*=(W-120)/dw;
+  const nl=note?wrapText(note,`600 34px ${ff()}`,W-160):[],total=64+60+nf*.8+(cap?30+56:0)+50+8+44+df+(nl.length?44+nl.length*50:0);let y=HB+(H-HB-total)/2;
+  pill(W/2,y,64,lab,`800 30px ${ff()}`,RED,'#fff');y+=64+60;
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(big,W/2,y+nf*.8);y+=nf*.8;
+  if(cap){ctx.font=`800 52px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(cap,W/2,y+30+46);y+=86}
+  y+=50;ctx.fillStyle=RED;ctx.fillRect(W/2-60,y,120,8);y+=8+44;ctx.font=`800 ${df}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(dstr,W/2,y+df*.85);y+=df;
+  if(nl.length){y+=44;ctx.font=`600 34px ${ff()}`;ctx.fillStyle=YEL;nl.forEach((l,i)=>ctx.fillText(l,W/2,y+34+i*50))}
+  ctx.textAlign='left';topBand();
+}
+function drawEcal(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('ec_rows',6),title=$('ec_title').value,fs=38,pl=fs*(ne?1.5:1.3),cw=270,tw=W-120-cw-60;
+  const wr=rows.map(r=>wrapText(r[1]||'',`600 ${fs}px ${ff()}`,tw)),rh=wr.map(l=>Math.max(110,l.length*pl+40)),gap=20;
+  const total=(title?64+54:0)+rh.reduce((a,b)=>a+b,0)+(rows.length-1)*gap;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=118}
+  rows.forEach((r,i)=>{const h=rh[i];rr(60,y,W-120,h,22);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();
+    rr(60+16,y+(h-64)/2,cw-16,64,16);ctx.fillStyle=YEL;ctx.fill();let f=28;ctx.font=`800 ${f}px ${ff()}`;const w=ctx.measureText(r[0]||'').width;if(w>cw-48)f*=(cw-48)/w;ctx.font=`800 ${f}px ${ff()}`;
+    ctx.fillStyle='#241810';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(r[0]||'',60+16+(cw-16)/2,y+h/2+2);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.font=`600 ${fs}px ${ff()}`;ctx.fillStyle='#fff';const off=(h-wr[i].length*pl)/2;wr[i].forEach((l,j)=>ctx.fillText(l,60+cw+30,y+off+j*pl+fs*(ne?1.1:1)));y+=h+gap});
+  topBand();
+}
+function drawProfile(){
+  const ne=lang==='ne',HB=hbh(),X=56,P=Math.round(H*.5);
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#241810';ctx.fillRect(0,0,W,H);photoAt(HB,false,P+140);
+  const gs=Math.max(HB,P-40-260*fk()),g=ctx.createLinearGradient(0,gs,0,P+140);g.addColorStop(0,'rgba(36,24,16,0)');g.addColorStop(.75,'rgba(36,24,16,.92)');g.addColorStop(1,'#241810');ctx.fillStyle=g;ctx.fillRect(0,gs,W,P+140-gs);topBand();
+  ctx.textBaseline='alphabetic';ctx.font=`800 26px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText($('cp_lab').value.toUpperCase(),X,P-4);
+  let nf=80;const nm=$('cp_name').value;ctx.font=`800 ${nf}px ${ff()}`;const nw=ctx.measureText(nm).width;if(nw>W-2*X)nf*=(W-2*X)/nw;ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(nm,X,P+nf*.95+8);
+  let y=P+nf+60;const post=$('cp_post').value;ctx.font=`800 28px ${ff()}`;const pw=ctx.measureText(post).width+56;if(post)pill(X+pw/2,y,56,post,`800 28px ${ff()}`,RED,'#fff');
+  ctx.textBaseline='middle';ctx.font=`700 34px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText($('cp_party').value,X+(post?pw+24:0),y+30);ctx.textBaseline='alphabetic';y+=56+46;
+  ctx.font=`500 32px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.82)';ctx.fillText($('cp_area').value,X,y);y+=30;
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(X,y,W-2*X,2);y+=34;
+  const pf=34,pp=pf*(ne?1.55:1.35);$('cp_pts').value.split('\n').filter(l=>l.trim()).slice(0,4).forEach(t=>{const ls=wrapText(t.trim(),`600 ${pf}px ${ff()}`,W-2*X-44);ctx.fillStyle=YEL;ctx.fillRect(X,y+pf*.35,16,16);ctx.font=`600 ${pf}px ${ff()}`;ctx.fillStyle='#fff';ls.forEach((l,j)=>ctx.fillText(l,X+44,y+pf+j*pp));y+=ls.length*pp+18});
+}
+function drawVguide(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=$('vg_rows').value.split('\n').filter(l=>l.trim()).slice(0,5),title=$('vg_title').value,fs=36,pl=fs*(ne?1.5:1.3);
+  const wr=rows.map(t=>wrapText(t.trim(),`700 ${fs}px ${ff()}`,W-120-190)),rh=wr.map(l=>Math.max(112,l.length*pl+44)),gap=22;
+  const total=(title?64+54:0)+rh.reduce((a,b)=>a+b,0)+(rows.length-1)*gap;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=118}
+  wr.forEach((ls,i)=>{const h=rh[i];rr(60,y,W-120,h,26);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();
+    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(60+30+40,y+h/2,40,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 44px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ne?String(i+1).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(i+1),100,y+h/2+3);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+    ctx.font=`700 ${fs}px ${ff()}`;ctx.fillStyle='#241810';const off=(h-ls.length*pl)/2;ls.forEach((l,j)=>ctx.fillText(l,60+30+80+30,y+off+j*pl+fs*(ne?1.1:1)));y+=h+gap});
+  topBand();
+}
+function drawClist(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('cl_rows',6),title=$('cl_title').value,sub=$('cl_sub').value,rh=112,gap=18;
+  const total=(title?64+30:0)+(sub?44:0)+40+rows.length*(rh+gap)-gap;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=94}
+  if(sub){ctx.font=`600 30px ${ff()}`;ctx.fillStyle=YEL;ctx.textAlign='center';ctx.fillText(sub,W/2,y+30);ctx.textAlign='left';y+=44}
+  y+=40;
+  rows.forEach(r=>{rr(60,y,W-120,rh,26);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();
+    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(60+24+40,y+rh/2,40,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 40px ${ff()}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Array.from(r[0]||'')[0]||'',60+24+40,y+rh/2+3);ctx.textAlign='left';
+    const tx=60+24+80+26,bw=r[2]?200:0;let f=36;ctx.font=`800 ${f}px ${ff()}`;const w=ctx.measureText(r[0]||'').width,mx=W-60-24-tx-bw-10;if(w>mx)f*=mx/w;ctx.font=`800 ${f}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(r[0]||'',tx,y+rh/2-14);
+    ctx.font=`500 26px ${ff()}`;ctx.fillStyle='#777';ctx.fillText(r[1]||'',tx,y+rh/2+26);
+    if(r[2]){ctx.font=`800 28px ${ff()}`;const w2=Math.min(190,ctx.measureText(r[2]).width+40);rr(W-60-24-w2,y+rh/2-26,w2,52,26);ctx.fillStyle=YEL;ctx.fill();ctx.fillStyle='#241810';ctx.textAlign='center';ctx.fillText(r[2],W-60-24-w2/2,y+rh/2+2);ctx.textAlign='left'}
+    ctx.textBaseline='alphabetic';y+=rh+gap});
+  topBand();
+}
+const fz=(t,wt,px,mw)=>{ctx.font=`${wt} ${px}px ${ff()}`;const w=ctx.measureText(t).width;return w>mw?px*mw/w:px};
+function tTxt(t,cx,cy,w,nf,nl){const ls=wrapText(t,`800 ${nf}px ${ff()}`,w).slice(0,3);ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ls.forEach((l,i)=>ctx.fillText(l,cx,cy+(i-(ls.length-1)/2)*nl));ctx.textAlign='left';ctx.textBaseline='alphabetic';return ls.length}
+const nlines=(t,nf,w)=>Math.min(3,wrapText(t,`800 ${nf}px ${ff()}`,w).length);
+function txtC(t,x,y,font,col){ctx.font=font;ctx.fillStyle=col;ctx.textAlign='center';ctx.fillText(t,x,y);ctx.textAlign='left'}
+function drawFixt(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('fx_lab').value,A=$('fx_a').value,B=$('fx_b').value,venue=$('fx_venue').value,tv=$('fx_tv').value,nf=ne?46:44,nl=nf*(ne?1.5:1.25);
+  const rowH=Math.max(200,Math.max(nlines(A,nf,320),nlines(B,nf,320))*nl),total=(lab?114:0)+rowH+50+130+(venue?80:0)+(tv?64:0);let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 30px ${ff()}`,RED,'#fff');y+=114}
+  const cy=y+rowH/2;tTxt(A,190,cy,320,nf,nl);tTxt(B,W-190,cy,320,nf,nl);
+  ctx.textBaseline='middle';txtC('VS',W/2,cy+6,`800 130px ${ff()}`,YEL);ctx.textBaseline='alphabetic';y+=rowH+50;
+  [[ne?'मिति':'DATE',$('fx_date').value],[ne?'समय':'TIME',$('fx_time').value]].forEach(([k,v],i)=>{const x=W/2+(i?15:-375);rr(x,y,360,130,24);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();txtC(k,x+180,y+42,`800 24px ${ff()}`,RED);txtC(v,x+180,y+100,`800 ${fz(v,800,44,320)}px ${ff()}`,'#241810')});
+  y+=130;if(venue){y+=40;txtC(venue,W/2,y+34,`600 ${fz(venue,600,34,W-120)}px ${ff()}`,YEL);y+=40}
+  if(tv){y+=24;txtC(tv,W/2,y+30,`500 ${fz(tv,500,30,W-120)}px ${ff()}`,'rgba(255,255,255,.85)')}
+  topBand();
+}
+function drawLive(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('lv_lab').value,A=$('lv_a').value,B=$('lv_b').value,sc=`${$('lv_sa').value} – ${$('lv_sb').value}`,mn=$('lv_min').value,evs=lines3('lv_ev',4);
+  const sf=fz(sc,800,170,400),nf=ne?46:44,nl=nf*(ne?1.5:1.25),rowH=Math.max(sf*.9,Math.max(nlines(A,nf,320),nlines(B,nf,320))*nl),evH=84,eg=14;
+  const total=64+(lab?60:30)+rowH+(evs.length?50+evs.length*(evH+eg)-eg:0);let y=HB+(H-HB-total)/2;
+  ctx.font=`800 30px ${ff()}`;const mw=mn?ctx.measureText(mn).width+56:0,tw=190+(mn?16+mw:0),x0=(W-tw)/2;
+  rr(x0,y,190,64,32);ctx.fillStyle='#d62839';ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x0+44,y+32,10,0,7);ctx.fill();ctx.textBaseline='middle';ctx.textAlign='left';ctx.font=`800 30px ${ff()}`;ctx.fillText(ne?'लाइभ':'LIVE',x0+68,y+34);ctx.textBaseline='alphabetic';
+  if(mn)pill(x0+206+mw/2,y,64,mn,`800 30px ${ff()}`,YEL,'#241810');y+=64;
+  if(lab){txtC(lab.toUpperCase(),W/2,y+44,`700 26px ${ff()}`,YEL)}y+=lab?60:30;
+  const cy=y+rowH/2;ctx.textBaseline='middle';txtC(sc,W/2,cy+sf*.04,`800 ${sf}px ${ff()}`,YEL);ctx.textBaseline='alphabetic';tTxt(A,190,cy,320,nf,nl);tTxt(B,W-190,cy,320,nf,nl);y+=rowH;
+  if(evs.length){y+=50;evs.forEach(e=>{rr(60,y,W-120,evH,20);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();ctx.textBaseline='middle';ctx.font=`800 34px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(e[0]||'',90,y+evH/2+2);const t=e[1]||'';ctx.font=`600 ${fz(t,600,34,W-60-230-30)}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(t,230,y+evH/2+2);ctx.textBaseline='alphabetic';y+=evH+eg})}
+  topBand();
+}
+function photoDark(P,ex){const HB=hbh();ctx.clearRect(0,0,W,H);ctx.fillStyle='#241810';ctx.fillRect(0,0,W,H);photoAt(HB,false,P+ex);
+  const gs=Math.max(HB,P-40-260*fk()),g=ctx.createLinearGradient(0,gs,0,P+ex);g.addColorStop(0,'rgba(36,24,16,0)');g.addColorStop(.75,'rgba(36,24,16,.92)');g.addColorStop(1,'#241810');ctx.fillStyle=g;ctx.fillRect(0,gs,W,P+ex-gs);topBand()}
+function drawPotm(){
+  const X=56,P=Math.round(H*.5),stats=lines3('pm_stats',4);photoDark(P,160);ctx.textBaseline='alphabetic';
+  ctx.font=`800 26px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText($('pm_lab').value.toUpperCase(),X,P-4);
+  const nm=$('pm_name').value,nf=fz(nm,800,84,W-2*X);ctx.font=`800 ${nf}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(nm,X,P+nf*.95+8);
+  let y=P+nf+62;ctx.font=`700 38px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText($('pm_team').value,X,y);y+=50;
+  const n=stats.length,g=18,tw=(W-2*X-(n-1)*g)/n;
+  stats.forEach((r,i)=>{const x=X+i*(tw+g);rr(x,y,tw,200,24);ctx.fillStyle='rgba(255,255,255,.1)';ctx.fill();ctx.fillStyle=YEL;ctx.fillRect(x+24,y,tw-48,6);
+    txtC(r[0]||'',x+tw/2,y+112,`800 ${fz(r[0]||'',800,76,tw-24)}px ${ff()}`,'#fff');txtC((r[1]||'').toUpperCase(),x+tw/2,y+166,`700 ${fz((r[1]||'').toUpperCase(),700,26,tw-24)}px ${ff()}`,YEL)});
+}
+function drawTable(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('tb_rows',8),title=$('tb_title').value,sub=$('tb_sub').value,rh=92,hh=80,x0=50,cw=W-100,R=x0+cw;
+  const total=(title?114:0)+(sub?44:0)+hh+rows.length*rh;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  if(sub){txtC(sub,W/2,y+30,`600 30px ${ff()}`,YEL);y+=44}
+  const pts=R-70,lC=pts-120,dC=lC-92,wC=dC-92,pC=wC-92;
+  ctx.save();rr(x0,y,cw,hh+rows.length*rh,26);ctx.fillStyle='#fff';ctx.fill();ctx.clip();ctx.fillStyle=RED;ctx.fillRect(x0,y,cw,hh);
+  ctx.textBaseline='middle';ctx.font=`800 26px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText('#',x0+46,y+hh/2+2);ctx.fillText(ne?'टिम':'TEAM',x0+110,y+hh/2+2);
+  [[pC,ne?'खे':'P'],[wC,ne?'ज':'W'],[dC,ne?'ब':'D'],[lC,ne?'हा':'L'],[pts,ne?'अंक':'PTS']].forEach(([c,t])=>txtC(t,c,y+hh/2+2,`800 26px ${ff()}`,'#fff'));
+  rows.forEach((r,i)=>{const yy=y+hh+i*rh;ctx.fillStyle=i%2?'#f6f1ea':'#fff';ctx.fillRect(x0,yy,cw,rh);if(i===0){ctx.fillStyle=YEL;ctx.fillRect(x0,yy,10,rh)}
+    txtC(ne?String(i+1).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(i+1),x0+56,yy+rh/2+2,`800 32px ${ff()}`,'#241810');
+    const t=r[0]||'';ctx.font=`800 ${fz(t,800,34,pC-60-(x0+110))}px ${ff()}`;ctx.fillStyle='#241810';ctx.textAlign='left';ctx.fillText(t,x0+110,yy+rh/2+2);
+    [[pC,r[1]],[wC,r[2]],[dC,r[3]],[lC,r[4]]].forEach(([c,v])=>txtC(v||'',c,yy+rh/2+2,`600 32px ${ff()}`,'#444'));txtC(r[5]||'',pts,yy+rh/2+2,`800 40px ${ff()}`,RED)});
+  ctx.restore();ctx.textBaseline='alphabetic';topBand();
+}
+function drawCric(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('cr_lab').value,res=$('cr_res').value.replace(/\*/g,''),perf=lines3('cr_top',3),T=[[$('cr_a').value,$('cr_as').value,$('cr_ao').value],[$('cr_b').value,$('cr_bs').value,$('cr_bo').value]],cH=190,gap=20;
+  const total=(lab?114:0)+2*cH+gap+(res?30+100:0)+(perf.length?60+44+perf.length*80:0);let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 30px ${ff()}`,RED,'#fff');y+=114}
+  T.forEach(([n,sc,ov])=>{rr(60,y,W-120,cH,28);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();
+    ctx.fillStyle='#241810';ctx.textBaseline='alphabetic';ctx.font=`800 ${fz(n,800,48,W-120-60-340)}px ${ff()}`;ctx.fillText(n,96,y+90);
+    if(ov){ctx.font=`500 28px ${ff()}`;ctx.fillStyle='#777';ctx.fillText(ov+(ne?' ओभर':' overs'),96,y+138)}
+    ctx.textAlign='right';ctx.font=`800 ${fz(sc,800,92,310)}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(sc,W-60-36,y+cH/2+30);ctx.textAlign='left';y+=cH+gap});
+  y-=gap;if(res){y+=30;rr(60,y,W-120,100,24);ctx.fillStyle=YEL;ctx.fill();ctx.textBaseline='middle';txtC(res,W/2,y+52,`800 ${fz(res,800,40,W-180)}px ${ff()}`,'#241810');ctx.textBaseline='alphabetic';y+=100}
+  if(perf.length){y+=60;txtC(ne?'उत्कृष्ट प्रदर्शन':'TOP PERFORMERS',W/2,y+24,`800 26px ${ff()}`,YEL);y+=44;
+    perf.forEach(r=>{ctx.fillStyle='rgba(255,255,255,.2)';ctx.fillRect(60,y,W-120,2);ctx.textBaseline='middle';ctx.font=`700 ${fz(r[0]||'',700,36,W-120-260)}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[0]||'',60,y+42);ctx.textAlign='right';ctx.font=`800 40px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(r[1]||'',W-60,y+42);ctx.textAlign='left';ctx.textBaseline='alphabetic';y+=80})}
+  topBand();
+}
+function drawLineup(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('lu_lab').value,team=$('lu_team').value,coach=$('lu_coach').value,fm={'4-4-2':[1,4,4,2],'4-3-3':[1,4,3,3],'3-5-2':[1,3,5,2],'4-2-3-1':[1,4,2,3,1]}[$('lu_form').value];
+  const ps=$('lu_names').value.split('\n').filter(l=>l.trim()).slice(0,11).map((l,i)=>{const k=l.indexOf('|');return k<0?[String(i+1),l.trim()]:[l.slice(0,k).trim(),l.slice(k+1).trim()]});
+  let y=HB+50;if(lab){pill(W/2,y,56,lab,`800 28px ${ff()}`,RED,'#fff');y+=56+40}
+  txtC(team,W/2,y+44,`800 ${fz(team,800,60,W-120)}px ${ff()}`,'#fff');y+=56;txtC($('lu_form').value,W/2,y+30,`700 32px ${ff()}`,YEL);y+=56;
+  const px=60,pw=W-120,ph=H-y-(coach?120:70);
+  const g=ctx.createLinearGradient(0,y,0,y+ph);g.addColorStop(0,'#1f7a45');g.addColorStop(1,'#2a9457');rr(px,y,pw,ph,26);ctx.fillStyle=g;ctx.fill();
+  ctx.save();rr(px,y,pw,ph,26);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=4;ctx.strokeRect(px+14,y+14,pw-28,ph-28);ctx.beginPath();ctx.moveTo(px+14,y+ph/2);ctx.lineTo(px+pw-14,y+ph/2);ctx.stroke();ctx.beginPath();ctx.arc(px+pw/2,y+ph/2,90,0,7);ctx.stroke();
+  ctx.strokeRect(px+pw*.25,y+14,pw*.5,ph*.15);ctx.strokeRect(px+pw*.25,y+ph-14-ph*.15,pw*.5,ph*.15);ctx.restore();
+  let idx=0;fm.forEach((n,ri)=>{const ry=y+ph-70-(ri/(fm.length-1))*(ph-190);for(let j=0;j<n;j++){const p=ps[idx++];if(!p)continue;const cx=px+pw*(j+1)/(n+1);
+    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(cx,ry,36,0,7);ctx.fill();ctx.lineWidth=5;ctx.strokeStyle=YEL;ctx.stroke();txtC(p[0],cx,ry+11,`800 30px ${ff()}`,'#fff');
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=8;txtC(p[1],cx,ry+72,`700 ${fz(p[1],700,25,pw/(n+1)-10)}px ${ff()}`,'#fff');ctx.restore()}});
+  if(coach)txtC(coach,W/2,y+ph+56,`600 32px ${ff()}`,YEL);
+  topBand();
+}
+function drawScorers(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('sc_rows',6),title=$('sc_title').value,unit=$('sc_unit').value,nums=rows.map(r=>nd(r[2])),mx=Math.max(...nums,1),rh=132,CL=['#f2c200','#c0c6cc','#cd7f32'];
+  const total=(title?114:0)+rows.length*rh;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  rows.forEach((r,i)=>{ctx.fillStyle=CL[i]||'rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(104,y+54,36,0,7);ctx.fill();txtC(ne?String(i+1).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(i+1),104,y+66,`800 36px ${ff()}`,'#241810');
+    ctx.textBaseline='alphabetic';const t=r[0]||'';ctx.font=`800 ${fz(t,800,40,W-170-60-170)}px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(t,170,y+50);ctx.font=`500 28px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(r[1]||'',170,y+88);
+    ctx.textAlign='right';ctx.font=`800 68px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[2]||'',W-60,y+58);ctx.font=`600 22px ${ff()}`;ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText(unit.toUpperCase(),W-60,y+88);ctx.textAlign='left';
+    const bw=W-170-60-170;rr(170,y+104,bw,14,7);ctx.fillStyle='rgba(255,255,255,.16)';ctx.fill();rr(170,y+104,Math.max(14,bw*nums[i]/mx),14,7);ctx.fillStyle=YEL;ctx.fill();y+=rh});
+  topBand();
+}
+function drawMedals(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const rows=lines3('md_rows',6),title=$('md_title').value,rh=108,gp=16,CL=['#f2c200','#c0c6cc','#cd7f32'],tC=W-60-70,bC=tC-120,sC=bC-110,gC=sC-110;
+  const total=(title?114:0)+70+rows.length*(rh+gp)-gp;let y=HB+(H-HB-total)/2;
+  if(title){pill(W/2,y,64,title,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  [gC,sC,bC].forEach((c,i)=>{ctx.fillStyle=CL[i];ctx.beginPath();ctx.arc(c,y+26,24,0,7);ctx.fill()});txtC(ne?'जम्मा':'TOTAL',tC,y+36,`800 24px ${ff()}`,'#fff');y+=70;
+  rows.forEach((r,i)=>{const gs=nd(r[1]),sv=nd(r[2]),bz=nd(r[3]);rr(60,y,W-120,rh,24);ctx.fillStyle='rgba(255,255,255,.97)';ctx.fill();
+    ctx.fillStyle=RED;ctx.beginPath();ctx.arc(60+20+34,y+rh/2,30,0,7);ctx.fill();txtC(ne?String(i+1).replace(/\d/g,d=>'०१२३४५६७८९'[d]):String(i+1),60+20+34,y+rh/2+11,`800 32px ${ff()}`,'#fff');
+    const t=r[0]||'';ctx.textBaseline='middle';ctx.font=`800 ${fz(t,800,38,gC-40-(60+20+68+20))}px ${ff()}`;ctx.fillStyle='#241810';ctx.fillText(t,60+20+68+20,y+rh/2+2);ctx.textBaseline='alphabetic';
+    [[gC,r[1]],[sC,r[2]],[bC,r[3]]].forEach(([c,v])=>txtC(v||'0',c,y+rh/2+14,`700 44px ${ff()}`,'#241810'));txtC(fmt(gs+sv+bz),tC,y+rh/2+16,`800 52px ${ff()}`,RED);y+=rh+gp});
+  topBand();
+}
+function drawH2H(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('h_lab').value,A=$('h_a').value,B=$('h_b').value,fa=$('h_fa').value.toUpperCase().replace(/[^WDL]/g,'').slice(0,5),fb=$('h_fb').value.toUpperCase().replace(/[^WDL]/g,'').slice(0,5),rec=$('h_rec').value.split('|').map(nd),when=$('h_when').value;
+  const nf=ne?46:44,nl=nf*(ne?1.5:1.25),rowH=Math.max(180,Math.max(nlines(A,nf,320),nlines(B,nf,320))*nl),[a=0,d=0,b=0]=rec,sum=a+d+b;
+  const total=(lab?114:0)+rowH+30+48+60+(sum?44+70+44+60:0)+(when?70:0);let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 30px ${ff()}`,RED,'#fff');y+=114}
+  const cy=y+rowH/2;tTxt(A,190,cy,320,nf,nl);tTxt(B,W-190,cy,320,nf,nl);ctx.textBaseline='middle';txtC('VS',W/2,cy+4,`800 100px ${ff()}`,YEL);ctx.textBaseline='alphabetic';y+=rowH+30;
+  const FC={W:'#1f9d55',D:'#7a8794',L:'#d62839'},FL=ne?{W:'ज',D:'ब',L:'हा'}:{W:'W',D:'D',L:'L'};
+  [[fa,190],[fb,W-190]].forEach(([f,c])=>Array.from(f).forEach((ch,i)=>{const x=c+(i-(f.length-1)/2)*60;ctx.fillStyle=FC[ch];ctx.beginPath();ctx.arc(x,y+24,25,0,7);ctx.fill();txtC(FL[ch],x,y+34,`800 24px ${ff()}`,'#fff')}));y+=48+60;
+  if(sum){txtC(ne?'आमने सामने':'HEAD TO HEAD',W/2,y+28,`800 28px ${ff()}`,YEL);y+=44;const bx=70,bw=W-140;let x=bx;
+    [[a,YEL,ne?'जित':'WINS'],[d,'#7a8794',ne?'बराबरी':'DRAWS'],[b,RED,ne?'जित':'WINS']].forEach(([v,c,l])=>{const w=bw*v/sum;txtC(String(v),x+w/2,y+54,`800 48px ${ff()}`,'#fff');ctx.fillStyle=c;if(v){rr(x+(x>bx?3:0),y+74,Math.max(8,w-6),44,10);ctx.fill()}txtC(l,x+w/2,y+150,`600 24px ${ff()}`,'rgba(255,255,255,.75)');x+=w});y+=170}
+  if(when){txtC(when,W/2,y+30,`600 ${fz(when,600,32,W-120)}px ${ff()}`,YEL)}
+  topBand();
+}
+function drawMstats(){
+  const ne=lang==='ne',HB=hbh();dimPhoto(HB);
+  const lab=$('st_lab').value,A=$('st_a').value,B=$('st_b').value,rows=lines3('st_rows',6),rh=124;
+  const total=(lab?114:0)+70+rows.length*rh;let y=HB+(H-HB-total)/2;
+  if(lab){pill(W/2,y,64,lab,`800 32px ${ff()}`,RED,'#fff');y+=114}
+  ctx.textBaseline='alphabetic';ctx.font=`800 ${fz(A,800,44,W/2-90)}px ${ff()}`;ctx.fillStyle=YEL;ctx.fillText(A,70,y+40);ctx.textAlign='right';ctx.font=`800 ${fz(B,800,44,W/2-90)}px ${ff()}`;ctx.fillStyle='#ff6b7d';ctx.fillText(B,W-70,y+40);ctx.textAlign='left';y+=70;
+  rows.forEach(r=>{const a=nd(r[1]),b=nd(r[2]),sm=(a+b)||1,bw=W-140-8,wa=bw*a/sm,wb=bw*b/sm;
+    txtC((r[0]||'').toUpperCase(),W/2,y+30,`700 26px ${ff()}`,'rgba(255,255,255,.85)');
+    ctx.font=`800 46px ${ff()}`;ctx.fillStyle='#fff';ctx.fillText(r[1]||'',70,y+62);ctx.textAlign='right';ctx.fillText(r[2]||'',W-70,y+62);ctx.textAlign='left';
+    if(a){rr(70,y+78,Math.max(10,wa),24,12);ctx.fillStyle=YEL;ctx.fill()}if(b){rr(W-70-Math.max(10,wb),y+78,Math.max(10,wb),24,12);ctx.fillStyle='#d62839';ctx.fill()}y+=rh});
+  topBand();
+}
+const DRAW={news:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats};
+(()=>{const d=new Date();d.setDate(d.getDate()+100);$('u_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+function draw(){DRAW[tpl]();ensureFonts()}
+const seen=new Set();
+function ensureFonts(){const t=lang+$('t_head').value+$('t_sub').value+$('q_text').value+$('q_name').value+$('q_role').value+$('b_tag').value+$('s_num').value+$('s_lab').value+$('s_desc').value+$('tr_tag').value+$('tr_name').value+$('tr_dates').value+$('tr_msg').value+['e_title','e_when','e_where','e_cta','sp_lab','sp_a','sp_b','sp_sa','sp_sb','sp_st','sp_desc','p_q','p_opts','p_cta','l_title','l_items','fc_lab','fc_claim','fc_exp','m_title','m_rows','m_note','g_title','g_sub','g_from','w_city','w_temp','w_cond','w_days','v_title','v_rows','v_note','tl_title','tl_rows','n_label','n_title','n_body','n_info','n_foot','c_lab','c_cons','c_name','c_party','c_votes','c_rows','t2_title','t2_sub','t2_total','t2_maj','t2_rows','lc_lab','lc_place','lc_r1','lc_p1','lc_r2','lc_p2','lc_note','pr_title','pr_rows','pr_note','pv_title','pv_rows','u_year','u_dtext','u_note','ec_title','ec_rows','cp_lab','cp_name','cp_post','cp_party','cp_area','cp_pts','vg_title','vg_rows','cl_title','cl_sub','cl_rows','fx_lab','fx_a','fx_b','fx_date','fx_time','fx_venue','fx_tv','lv_lab','lv_a','lv_b','lv_sa','lv_sb','lv_min','lv_ev','pm_lab','pm_name','pm_team','pm_stats','tb_title','tb_sub','tb_rows','cr_lab','cr_a','cr_as','cr_ao','cr_b','cr_bs','cr_bo','cr_res','cr_top','lu_lab','lu_team','lu_names','lu_coach','sc_title','sc_unit','sc_rows','md_title','md_rows','h_lab','h_a','h_b','h_fa','h_fb','h_rec','h_when','st_lab','st_a','st_b','st_rows'].map(k=>$(k).value).join('')+'०१२३४५६७८९'+$('t_date').value+'खबरकोचा“';if(seen.has(t))return;seen.add(t);
+  Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`500 30px Poppins`,`800 60px Mukta`,`500 30px Mukta`,`800 46px "Noto Sans Devanagari"`,`500 30px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
+['t_head','t_sub','q_text','q_name','q_role','b_tag','s_num','s_lab','s_desc','tr_tag','tr_name','tr_dates','tr_msg','e_title','e_when','e_where','e_cta','sp_lab','sp_a','sp_b','sp_sa','sp_sb','sp_st','sp_desc','p_q','p_opts','p_cta','l_title','l_items','fc_lab','fc_claim','fc_exp','m_title','m_rows','m_note','g_title','g_sub','g_from','w_city','w_temp','w_cond','w_days','v_title','v_rows','v_note','tl_title','tl_rows','n_label','n_title','n_body','n_info','n_foot','c_lab','c_cons','c_name','c_party','c_votes','c_rows','t2_title','t2_sub','t2_total','t2_maj','t2_rows','lc_lab','lc_place','lc_r1','lc_p1','lc_r2','lc_p2','lc_note','pr_title','pr_rows','pr_note','pv_title','pv_rows','fc_v','c_st','u_date','u_type','lu_form','fx_lab','fx_a','fx_b','fx_date','fx_time','fx_venue','fx_tv','lv_lab','lv_a','lv_b','lv_sa','lv_sb','lv_min','lv_ev','pm_lab','pm_name','pm_team','pm_stats','tb_title','tb_sub','tb_rows','cr_lab','cr_a','cr_as','cr_ao','cr_b','cr_bs','cr_bo','cr_res','cr_top','lu_lab','lu_team','lu_names','lu_coach','sc_title','sc_unit','sc_rows','md_title','md_rows','h_lab','h_a','h_b','h_fa','h_fb','h_rec','h_when','st_lab','st_a','st_b','st_rows','u_year','u_dtext','u_note','ec_title','ec_rows','cp_lab','cp_name','cp_post','cp_party','cp_area','cp_pts','vg_title','vg_rows','cl_title','cl_sub','cl_rows','t_date','zoom','hs','ss','qs','fade','show_logo','show_date'].forEach(k=>$(k).addEventListener('input',draw));
+let lastAuto='';const today=()=>{let d;try{d=new Date().toLocaleDateString(lang==='ne'?'ne-NP':'en-US',{month:'short',day:'numeric',year:'numeric'})}catch(e){d=new Date().toDateString()}lastAuto=d;$('t_date').value=d;draw()};
+const SAMPLES={en:{h:$('t_head').value,s:$('t_sub').value},ne:{h:'*ब्रेकिङ न्युज!*\n*खबर कोचा* मा आजका मुख्य समाचारहरू एकैठाउँ',s:'आजका ताजा अपडेट, विश्लेषण र प्रतिक्रिया यहाँ पढ्नुहोस्'}};
+const QS={en:{q:$('q_text').value,n:$('q_name').value,r:$('q_role').value},ne:{q:'तपाईंको उद्धरण यहाँ लेख्नुहोस् — *छोटो र प्रभावशाली*, एउटा पोस्टमा एउटै विचार।',n:'व्यक्तिको नाम',r:'पद / परिचय'}};
+const ST={};
+function setTpl(t){if(t===tpl)return;ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};tpl=t;const n=ST[t]||{photo:null,pan:{x:0,y:0},zoom:100,fade:100};ST[t]=n;({photo,pan}=n);$('zoom').value=n.zoom;$('fade').value=n.fade;
+  document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('hide',!e.dataset.t.split(' ').includes(t)));draw()}
+$('tpl_sel').onchange=e=>setTpl(e.target.value);
+const NS2={e_title:{en:'*Annual Youth Festival* 2026',ne:'*वार्षिक युवा महोत्सव* २०८३'},e_when:{en:'Dec 20, 2026 · 10:00 AM',ne:'पुस ५, २०८३ · बिहान १० बजे'},e_where:{en:'City Hall Grounds',ne:'टाउन हल मैदान'},e_cta:{en:'Free entry · Everyone welcome',ne:'निःशुल्क प्रवेश · सबैलाई स्वागत छ'},
+sp_lab:{en:'MATCH RESULT',ne:'खेल नतिजा'},sp_a:{en:'Team A',ne:'टिम ए'},sp_b:{en:'Team B',ne:'टिम बी'},sp_sa:{en:'2',ne:'२'},sp_sb:{en:'1',ne:'१'},sp_st:{en:'FULL TIME',ne:'पूर्ण समय'},sp_desc:{en:'A late goal sealed a *thrilling win* in front of a packed stadium',ne:'खचाखच भरिएको स्टेडियममा *रोमाञ्चक जित*'},
+p_q:{en:'Should the city ban *plastic bags*?',ne:'सहरमा *प्लास्टिक झोला* प्रतिबन्ध लगाउनुपर्छ?'},p_opts:{en:'Yes, ban them\nNo, not yet\nNot sure',ne:'हो, लगाउनुपर्छ\nहोइन, अहिले होइन\nथाहा छैन'},p_cta:{en:'Vote in the comments 👇',ne:'कमेन्टमा आफ्नो मत दिनुहोस् 👇'},
+l_title:{en:'TOP STORIES',ne:'मुख्य समाचार'},l_items:{en:'Budget session begins with new tax proposals\nHeavy rain expected across hill districts this week\nNational team announces squad for upcoming series',ne:'नयाँ कर प्रस्तावसहित बजेट अधिवेशन सुरु\nयो साता पहाडी जिल्लामा भारी वर्षाको सम्भावना\nआगामी शृंखलाका लागि राष्ट्रिय टोलीको घोषणा'}};
+const NS3={fc_lab:{en:'FACT CHECK',ne:'तथ्य जाँच'},fc_claim:{en:'Viral post claims *free electricity* for all households',ne:'भाइरल पोस्टमा सबै घरपरिवारलाई *निःशुल्क बिजुली* भनिएको छ'},fc_exp:{en:'Official records show no such decision has been made.',ne:'सरकारी अभिलेखमा यस्तो कुनै निर्णय भएको देखिँदैन।'},
+m_title:{en:"TODAY'S RATES",ne:'आजको भाउ'},m_rows:{en:'Gold (per tola) | Rs 175,000 | +1,200\nSilver (per tola) | Rs 2,850 | -30\nUSD | Rs 134.50 | +0.20',ne:'सुन (तोला) | रु १,७५,००० | +१,२००\nचाँदी (तोला) | रु २,८५० | -३०\nअमेरिकी डलर | रु १३४.५० | +०.२०'},m_note:{en:'Updated Dec 4, 2026',ne:'आजको अपडेट'},
+g_title:{en:'Happy Dashain',ne:'शुभ दशैं'},g_sub:{en:'Wishing you *peace, joy* and prosperity',ne:'तपाईं र परिवारमा *सुख, शान्ति* र समृद्धि छाओस्'},g_from:{en:'— Khabar Kocha Team',ne:'— खबर कोचा परिवार'},
+w_city:{en:'Kathmandu',ne:'काठमाडौं'},w_temp:{en:'24°C',ne:'२४°से'},w_cond:{en:'Partly cloudy',ne:'आंशिक बादल'},w_days:{en:'Sat | 22° | Sunny\nSun | 20° | Light rain\nMon | 19° | Cloudy',ne:'शनि | २२° | घमाइलो\nआइत | २०° | हल्का वर्षा\nसोम | १९° | बादल'}};
+const NS4={v_title:{en:'ELECTION RESULTS',ne:'निर्वाचन परिणाम'},v_rows:{en:'Candidate A | Party X | 52%\nCandidate B | Party Y | 38%\nCandidate C | Party Z | 10%',ne:'उम्मेदवार क | दल १ | ५२%\nउम्मेदवार ख | दल २ | ३८%\nउम्मेदवार ग | दल ३ | १०%'},v_note:{en:'Counting 85% complete',ne:'मतगणना ८५% सम्पन्न'},
+tl_title:{en:'WHAT HAPPENED TODAY',ne:'आजका मुख्य घटना'},tl_rows:{en:'08:30 | Polling stations open across the district\n12:00 | Turnout crosses 40 percent\n17:00 | Voting ends, counting begins',ne:'०८:३० | जिल्लाभर मतदान केन्द्र खुले\n१२:०० | मतदान प्रतिशत ४० नाघ्यो\n१७:०० | मतदान सकियो, मतगणना सुरु'},
+n_label:{en:'PUBLIC NOTICE',ne:'सार्वजनिक सूचना'},n_title:{en:'*Water supply* will be closed on Sunday',ne:'*खानेपानी* आइतबार बन्द हुनेछ'},n_body:{en:'Due to pipeline repair work, drinking water supply will remain closed in the following areas.',ne:'पाइपलाइन मर्मतका कारण निम्न क्षेत्रमा खानेपानी वितरण बन्द रहनेछ।'},n_info:{en:'Date | Sunday, Dec 7, 2026\nTime | 6:00 AM – 4:00 PM\nAreas | Ward 3, 4 and 5',ne:'मिति | आइतबार, पुस २२\nसमय | बिहान ६ – दिउँसो ४\nक्षेत्र | वडा ३, ४ र ५'},n_foot:{en:'For help call 1234',ne:'सम्पर्क: १२३४'}};
+const NS5={c_lab:{en:'HoR · FPTP',ne:'प्रतिनिधिसभा · प्रत्यक्ष'},c_cons:{en:'Kathmandu-3',ne:'काठमाडौं–३'},c_name:{en:'Winner Name',ne:'विजेताको नाम'},c_party:{en:'Party X',ne:'दल क'},c_votes:{en:'25,431',ne:'२५,४३१'},c_rows:{en:'Second Candidate | Party Y | 18,210\nThird Candidate | Party Z | 9,870',ne:'दोस्रो उम्मेदवार | दल ख | १८,२१०\nतेस्रो उम्मेदवार | दल ग | ९,८७०'},
+t2_title:{en:'HOUSE OF REPRESENTATIVES',ne:'प्रतिनिधिसभा'},t2_sub:{en:'FPTP + PR seats',ne:'प्रत्यक्ष + समानुपातिक सिट'},t2_total:{en:'275',ne:'२७५'},t2_maj:{en:'138',ne:'१३८'},t2_rows:{en:'Party A | 60 | 35\nParty B | 50 | 30\nParty C | 20 | 15\nParty D | 10 | 8',ne:'दल क | ६० | ३५\nदल ख | ५० | ३०\nदल ग | २० | १५\nदल घ | १० | ८'},
+lc_lab:{en:'LOCAL LEVEL ELECTION',ne:'स्थानीय तह निर्वाचन'},lc_place:{en:'Sample Metropolitan City',ne:'नमुना महानगरपालिका'},lc_r1:{en:'MAYOR',ne:'मेयर'},lc_p1:{en:'Candidate Name | Party | 25,431',ne:'उम्मेदवारको नाम | दल | २५,४३१'},lc_r2:{en:'DEPUTY MAYOR',ne:'उपमेयर'},lc_p2:{en:'Candidate Name | Party | 22,980',ne:'उम्मेदवारको नाम | दल | २२,९८०'},lc_note:{en:'Counting complete',ne:'मतगणना सम्पन्न'},
+pr_title:{en:'PROPORTIONAL (PR) VOTES',ne:'समानुपातिक मत परिणाम'},pr_rows:{en:'Party A | 2,450,000 | 30\nParty B | 2,100,000 | 26\nParty C | 1,200,000 | 14\nParty D | 650,000 | 8\nOthers | 400,000 | 0',ne:'दल क | २४,५०,००० | ३०\nदल ख | २१,००,००० | २६\nदल ग | १२,००,००० | १४\nदल घ | ६,५०,००० | ८\nअन्य | ४,००,००० | ०'},pr_note:{en:'3% threshold for PR seats',ne:'समानुपातिकमा ३% थ्रेसहोल्ड'},
+pv_title:{en:'PROVINCE-WISE LEADS',ne:'प्रदेशगत अग्रता'},pv_rows:{en:'Koshi | Party A | 28 seats\nMadhesh | Party B | 22 seats\nBagmati | Party A | 30 seats\nGandaki | Party C | 12 seats\nLumbini | Party A | 25 seats\nKarnali | Party B | 12 seats\nSudurpashchim | Party A | 16 seats',ne:'कोशी | दल क | २८ सिट\nमधेश | दल ख | २२ सिट\nबागमती | दल क | ३० सिट\nगण्डकी | दल ग | १२ सिट\nलुम्बिनी | दल क | २५ सिट\nकर्णाली | दल ख | १२ सिट\nसुदूरपश्चिम | दल क | १६ सिट'}};
+const NS6={u_year:{en:'2027',ne:'२०२७'},u_note:{en:'Check your name in the voter list',ne:'मतदाता नामावलीमा आफ्नो नाम जाँच गर्नुहोस्'},ec_title:{en:'ELECTION CALENDAR',ne:'निर्वाचन तालिका'},ec_rows:{en:'Date TBA | Voter list update deadline\nDate TBA | Candidate nomination filing\nDate TBA | Campaign ends (silence period)\nDate TBA | Voting day\nDate TBA | Results declared',ne:'मिति घोषणा हुन बाँकी | मतदाता नामावली अद्यावधिक म्याद\nमिति घोषणा हुन बाँकी | उम्मेदवारी मनोनयन\nमिति घोषणा हुन बाँकी | प्रचार अन्त्य (मौन अवधि)\nमिति घोषणा हुन बाँकी | मतदान दिन\nमिति घोषणा हुन बाँकी | नतिजा घोषणा'},
+cp_lab:{en:'LOCAL ELECTION · CANDIDATE',ne:'स्थानीय निर्वाचन · उम्मेदवार'},cp_name:{en:'Candidate Name',ne:'उम्मेदवारको नाम'},cp_post:{en:'Mayor candidate',ne:'मेयर उम्मेदवार'},cp_party:{en:'Party X',ne:'दल क'},cp_area:{en:'Sample Municipality · Ward 5',ne:'नमुना नगरपालिका · वडा ५'},cp_pts:{en:'Clean drinking water for every ward\nBetter roads and public transport\nYouth jobs and skills training',ne:'हरेक वडामा सफा खानेपानी\nसुधारिएको सडक र सार्वजनिक यातायात\nयुवालाई रोजगारी र सीप तालिम'},
+vg_title:{en:'HOW TO VOTE',ne:'मतदान कसरी गर्ने'},vg_rows:{en:'Check your name in the voter list\nCarry your voter ID card or a valid ID\nGo to your assigned polling centre\nStamp your choice on each ballot paper\nFold the ballot and drop it in the box',ne:'मतदाता नामावलीमा आफ्नो नाम जाँच गर्नुहोस्\nमतदाता परिचयपत्र वा मान्य परिचयपत्र बोक्नुहोस्\nआफ्नो मतदान केन्द्रमा जानुहोस्\nहरेक मतपत्रमा आफ्नो रोजाइमा मोहर लगाउनुहोस्\nमतपत्र पट्याएर मतपेटिकामा खसाल्नुहोस्'},
+cl_title:{en:"WHO'S IN THE RACE",ne:'को को छन् दौडमा'},cl_sub:{en:'Sample Municipality · Mayor',ne:'नमुना नगरपालिका · मेयर'},cl_rows:{en:'Candidate One | Party X | No. 1\nCandidate Two | Party Y | No. 2\nCandidate Three | Party Z | No. 3\nCandidate Four | Independent | No. 4',ne:'उम्मेदवार एक | दल क | नं. १\nउम्मेदवार दुई | दल ख | नं. २\nउम्मेदवार तीन | दल ग | नं. ३\nउम्मेदवार चार | स्वतन्त्र | नं. ४'}};
+const NS7={fx_lab:{en:'LEAGUE MATCH',ne:'लिग खेल'},fx_a:{en:'Team A',ne:'टिम ए'},fx_b:{en:'Team B',ne:'टिम बी'},fx_date:{en:'Sat, Dec 20',ne:'शनिबार, पुस ५'},fx_time:{en:'3:00 PM',ne:'दिउँसो ३:००'},fx_venue:{en:'Sample Stadium, Kathmandu',ne:'नमुना रंगशाला, काठमाडौं'},fx_tv:{en:'Live on your favourite channel',ne:'मनपर्ने च्यानलमा प्रत्यक्ष प्रसारण'},
+lv_lab:{en:'LEAGUE MATCH',ne:'लिग खेल'},lv_a:{en:'Team A',ne:'टिम ए'},lv_b:{en:'Team B',ne:'टिम बी'},lv_sa:{en:'1',ne:'१'},lv_sb:{en:'1',ne:'१'},lv_min:{en:"67'",ne:"६७'"},lv_ev:{en:"23' | Goal - Player One (Team A)\n41' | Yellow card - Player Two (Team B)\n58' | Goal - Player Three (Team B)",ne:"२३' | गोल - खेलाडी एक (टिम ए)\n४१' | पहेँलो कार्ड - खेलाडी दुई (टिम बी)\n५८' | गोल - खेलाडी तीन (टिम बी)"},
+pm_lab:{en:'PLAYER OF THE MATCH',ne:'म्यानअफदिमैच'},pm_name:{en:'Player Name',ne:'खेलाडीको नाम'},pm_team:{en:'Team A',ne:'टिम ए'},pm_stats:{en:'2 | GOALS\n1 | ASSIST\n92% | PASSING\n9.1 | RATING',ne:'२ | गोल\n१ | असिस्ट\n९२% | पास\n९.१ | रेटिङ'},
+tb_title:{en:'LEAGUE TABLE',ne:'लिग तालिका'},tb_sub:{en:'After matchday 10',ne:'१० औँ चरणपछि'},tb_rows:{en:'Team A | 10 | 8 | 1 | 1 | 25\nTeam B | 10 | 7 | 2 | 1 | 23\nTeam C | 10 | 6 | 2 | 2 | 20\nTeam D | 10 | 5 | 3 | 2 | 18\nTeam E | 10 | 4 | 3 | 3 | 15\nTeam F | 10 | 3 | 2 | 5 | 11',ne:'टिम ए | १० | ८ | १ | १ | २५\nटिम बी | १० | ७ | २ | १ | २३\nटिम सी | १० | ६ | २ | २ | २०\nटिम डी | १० | ५ | ३ | २ | १८\nटिम ई | १० | ४ | ३ | ३ | १५\nटिम एफ | १० | ३ | २ | ५ | ११'},
+cr_lab:{en:'T20 · MATCH 12',ne:'टी२० · १२ औँ खेल'},cr_a:{en:'Team A',ne:'टिम ए'},cr_as:{en:'186/5',ne:'१८६/५'},cr_ao:{en:'20.0',ne:'२०.०'},cr_b:{en:'Team B',ne:'टिम बी'},cr_bs:{en:'162/8',ne:'१६२/८'},cr_bo:{en:'20.0',ne:'२०.०'},cr_res:{en:'Team A won by 24 runs',ne:'टिम ए २४ रनले विजयी'},cr_top:{en:'Player One | 78 (45)\nPlayer Two | 3/24\nPlayer Three | 54 (38)',ne:'खेलाडी एक | ७८ (४५)\nखेलाडी दुई | ३/२४\nखेलाडी तीन | ५४ (३८)'},
+lu_lab:{en:'STARTING XI',ne:'सुरुवाती एघार'},lu_team:{en:'Team A',ne:'टिम ए'},lu_names:{en:'1 | Goalkeeper\n2 | Defender One\n3 | Defender Two\n4 | Defender Three\n5 | Defender Four\n6 | Midfielder One\n7 | Midfielder Two\n8 | Midfielder Three\n9 | Midfielder Four\n10 | Forward One\n11 | Forward Two',ne:'१ | गोलकिपर\n२ | डिफेन्डर एक\n३ | डिफेन्डर दुई\n४ | डिफेन्डर तीन\n५ | डिफेन्डर चार\n६ | मिडफिल्डर एक\n७ | मिडफिल्डर दुई\n८ | मिडफिल्डर तीन\n९ | मिडफिल्डर चार\n१० | फर्वार्ड एक\n११ | फर्वार्ड दुई'},lu_coach:{en:'Coach: Name',ne:'प्रशिक्षक: नाम'},
+sc_title:{en:'TOP SCORERS',ne:'शीर्ष गोलकर्ता'},sc_unit:{en:'GOALS',ne:'गोल'},sc_rows:{en:'Player One | Team A | 9\nPlayer Two | Team B | 8\nPlayer Three | Team A | 7\nPlayer Four | Team C | 6\nPlayer Five | Team D | 5',ne:'खेलाडी एक | टिम ए | ९\nखेलाडी दुई | टिम बी | ८\nखेलाडी तीन | टिम ए | ७\nखेलाडी चार | टिम सी | ६\nखेलाडी पाँच | टिम डी | ५'},
+md_title:{en:'MEDAL TALLY',ne:'पदक तालिका'},md_rows:{en:'Nepal | 12 | 9 | 15\nTeam B | 10 | 11 | 8\nTeam C | 8 | 7 | 12\nTeam D | 5 | 6 | 4',ne:'नेपाल | १२ | ९ | १५\nटिम बी | १० | ११ | ८\nटिम सी | ८ | ७ | १२\nटिम डी | ५ | ६ | ४'},
+h_lab:{en:'MATCH PREVIEW',ne:'खेल पूर्वावलोकन'},h_a:{en:'Team A',ne:'टिम ए'},h_b:{en:'Team B',ne:'टिम बी'},h_rec:{en:'4 | 2 | 4',ne:'४ | २ | ४'},h_when:{en:'Sat, 3:00 PM · Sample Stadium',ne:'शनिबार, दिउँसो ३:०० · नमुना रंगशाला'},
+st_lab:{en:'MATCH STATS',ne:'खेलको तथ्याङ्क'},st_a:{en:'Team A',ne:'टिम ए'},st_b:{en:'Team B',ne:'टिम बी'},st_rows:{en:'Possession % | 58 | 42\nShots | 14 | 9\nOn target | 6 | 3\nCorners | 7 | 4\nFouls | 10 | 13\nYellow cards | 1 | 3',ne:'बल नियन्त्रण % | ५८ | ४२\nसट | १४ | ९\nलक्ष्यमा | ६ | ३\nकर्नर | ७ | ४\nफाउल | १० | १३\nपहेँलो कार्ड | १ | ३'}};
+const NS={...NS2,...NS3,...NS4,...NS5,...NS6,...NS7,b_tag:{en:'BREAKING NEWS',ne:'ब्रेकिङ न्युज'},s_num:{en:'73%',ne:'७३%'},s_lab:{en:'KEY FACT',ne:'मुख्य तथ्य'},s_desc:{en:'of young voters say *jobs* are their top concern',ne:'युवा मतदाताले *रोजगारी* नै मुख्य चिन्ता भने'},tr_tag:{en:'IN MEMORIAM',ne:'श्रद्धाञ्जली'},tr_name:{en:'Full Name',ne:'पूरा नाम'},tr_dates:{en:'1950 – 2026',ne:'२००७ – २०८३'},tr_msg:{en:'Rest in peace. Our deepest condolences to the family.',ne:'सद्गति होस्। शोकसन्तप्त परिवारप्रति गहिरो समवेदना।'}};
+function setLang(l){if(l===lang)return;const o=SAMPLES[lang],h=$('t_head'),su=$('t_sub'),d=$('t_date');
+  if(h.value===o.h||!h.value.trim())h.value=SAMPLES[l].h;if(su.value===o.s||!su.value.trim())su.value=SAMPLES[l].s;
+  [['q_text','q'],['q_name','n'],['q_role','r']].forEach(([id,k])=>{const e=$(id);if(e.value===QS[lang][k]||!e.value.trim())e.value=QS[l][k]});
+  Object.keys(NS).forEach(id=>{const e=$(id);if(e.value===NS[id][lang]||!e.value.trim())e.value=NS[id][l]});
+  const wasAuto=d.value===lastAuto||!d.value;lang=l;$('lang_en').classList.toggle('on',l==='en');$('lang_ne').classList.toggle('on',l==='ne');
+  if(wasAuto)today();else draw()}
+$('lang_en').onclick=()=>setLang('en');$('lang_ne').onclick=()=>setLang('ne');
+$('todayBtn').onclick=today;today();
+$('f_img').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;pan={x:0,y:0};draw()};im.src=URL.createObjectURL(f)};
+$('dl').onclick=async()=>{
+  const m=$('msg');m.textContent='Creating image…';
+  try{
+    await document.fonts.ready;draw();
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const dls=await claude.use('downloads');
+    if(!dls){m.textContent='Downloads are not available here. Open this page in a browser to save.';return}
+    await dls.save({filename:(tpl==='news'?'social':tpl)+'-post.png',data:blob});
+    m.textContent='Saved ✓';
+  }catch(e){m.textContent=(e&&e.code==='declined')?'Download cancelled.':'Could not save: '+((e&&e.message)||'try again')}
+};
+const ptrs=new Map();let pd=0;const zEl=$('zoom'),clampZ=v=>Math.min(400,Math.max(30,v));
+cv.style.touchAction='none';cv.style.cursor='grab';
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});pd=0});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p||!photo)return;const k=W/cv.getBoundingClientRect().width;
+  if(ptrs.size===1){pan.x+=(e.clientX-p.x)*k;pan.y+=(e.clientY-p.y)*k}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)zEl.value=clampZ(zEl.value*d/pd);pd=d}
+  draw()});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ptrs.delete(e.pointerId);pd=0}));
+cv.addEventListener('wheel',e=>{e.preventDefault();zEl.value=clampZ(zEl.value*(e.deltaY<0?1.06:.94));draw()},{passive:false});
+$('resetImg').onclick=()=>{pan={x:0,y:0};zEl.value=100;draw()};
+fit();draw();
+document.fonts.ready.then(()=>{draw();fit()});
+</script>
+</body>
+</html>
