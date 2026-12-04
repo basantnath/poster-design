@@ -851,9 +851,11 @@ $('dl').onclick=async()=>{
   try{
     await document.fonts.ready;draw();
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
-    const dls=await claude.use('downloads');
-    if(!dls){m.textContent='Downloads are not available here. Open this page in a browser to save.';return}
-    await dls.save({filename:(tpl==='news'?'social':tpl)+'-post.png',data:blob});
+    if(!blob)throw new Error('Could not create image');
+    const filename=(tpl==='news'?'social':tpl)+'-post.png';
+    const dls=typeof claude!=='undefined'&&claude?.use?await claude.use('downloads'):null;
+    if(dls)await dls.save({filename,data:blob});
+    else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
     m.textContent='Saved ✓';
   }catch(e){m.textContent=(e&&e.code==='declined')?'Download cancelled.':'Could not save: '+((e&&e.message)||'try again')}
 };
