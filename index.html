@@ -16,7 +16,7 @@ h1{font-size:18px;margin:0;padding:14px 16px 4px;font-weight:600}
 @media(min-width:860px){.app{grid-template-columns:minmax(0,1fr) 380px;align-items:start}.prev{position:sticky;top:12px}}
 .prev,.ctl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 #wrap{overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px var(--line);margin:0 auto;width:fit-content}
-@media(max-width:859px){.prev{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.12)}.app{padding:8px 10px 40px;gap:10px}.ctl{padding:10px}}
+@media(max-width:859px){.prev{position:static;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.12)}.app{padding:8px 10px 40px;gap:10px}.ctl{padding:10px}}
 canvas{display:block}
 label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:12px 0 4px}
 input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
@@ -193,8 +193,10 @@ Yellow cards | 1 | 3</textarea></div>
 const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;let photo=null,pan={x:0,y:0},tpl='news';
-function fit(){const box=$('prevBox'),pad=innerWidth<860?18:26;const aw=Math.max(120,box.clientWidth-pad);const maxH=innerWidth<860?Math.max(200,innerHeight*0.42):1e9;const s=Math.min(aw/W,maxH/H);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
-addEventListener('resize',fit);
+function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(200,innerHeight*0.42):Infinity;const s=Math.min(aw/W,maxH/H);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
+const scheduleFit=()=>requestAnimationFrame(fit);
+addEventListener('resize',scheduleFit);
+if('ResizeObserver'in window)new ResizeObserver(scheduleFit).observe($('prevBox'));
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function parse(t){return t.split('\n').map(l=>{const ws=[];let hl=false,cur='';const push=()=>{if(cur){ws.push({t:cur,h:hl});cur=''}};for(const ch of l){if(ch==='*'){push();hl=!hl}else if(ch===' ')push();else cur+=ch}push();return ws})}
 const runsOf=ws=>{const r=[];for(const w of ws){const l=r[r.length-1];if(l&&l.h===w.h)l.t+=' '+w.t;else r.push({t:w.t,h:w.h})}return r};
@@ -866,8 +868,8 @@ cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p||!phot
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ptrs.delete(e.pointerId);pd=0}));
 cv.addEventListener('wheel',e=>{e.preventDefault();zEl.value=clampZ(zEl.value*(e.deltaY<0?1.06:.94));draw()},{passive:false});
 $('resetImg').onclick=()=>{pan={x:0,y:0};zEl.value=100;draw()};
-fit();draw();
-document.fonts.ready.then(()=>{draw();fit()});
+scheduleFit();draw();
+document.fonts.ready.then(draw);
 </script>
 </body>
 </html>
