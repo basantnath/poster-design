@@ -176,6 +176,7 @@ Yellow cards | 1 | 3</textarea></div>
     <div class="hide" data-t="fund"><label>Fundraiser title</label><input type="text" id="fund_title" value="Help rebuild the community library"><label>Target amount</label><input type="text" id="fund_goal" value="Rs 500,000"><label>Raised so far</label><input type="text" id="fund_raised" value="Rs 325,000"><label>Campaign deadline</label><input type="text" id="fund_when" value="December 30, 2026"><label>How to contribute</label><input type="text" id="fund_cta" value="Donate at example.org/library"></div>
     <label>Date</label><input type="text" id="t_date" value="">
     <div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="show_logo" checked>Show logo</label><label class="chk"><input type="checkbox" id="show_date" checked>Show date</label></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="safe_guides">Show safe area guides</label><div class="hint">Preview only; guides are not included in downloads.</div>
     <label>Highlight color</label><select id="highlight_color"><option value="#a8192b">Crimson · current</option><option value="#f2a900">Golden</option><option value="#0f766e">Teal</option><option value="#2563eb">Blue</option><option value="#7c3aed">Violet</option><option value="#db2777">Rose</option></select>
     <div class="row" style="margin-top:12px"><label class="btn" style="margin:0;color:var(--ink);font-size:14px">📷 Choose photo<input type="file" id="f_img" accept="image/*" hidden></label><button id="todayBtn" type="button">Today</button></div>
     <label>Photo zoom</label><input type="range" id="zoom" min="30" max="400" value="100">
@@ -190,6 +191,7 @@ Yellow cards | 1 | 3</textarea></div>
     <div id="s_quote" class="hide" data-t="quote"><label>Quote size</label><input type="range" id="qs" min="34" max="76" value="54"></div>
     <div class="hint">🔒 Text logo and brand color are locked.</div>
     <label>Download quality</label><select id="quality"><option value="standard">Standard · 1122 × 1402</option><option value="720">720p · 720 × 900</option><option value="1080">1080p · 1080 × 1350</option><option value="2k">2K · 1601 × 2000</option><option value="4k">4K · 3201 × 4000</option></select>
+    <div class="row" style="margin-top:8px"><button type="button" id="saveDraft">Save draft</button><button type="button" id="loadDraft">Open draft</button></div>
     <button class="go" id="dl">Download PNG</button>
     <div id="msg"></div>
   </div>
@@ -198,7 +200,7 @@ Yellow cards | 1 | 3</textarea></div>
 <script>
 const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-cv.width=W;cv.height=H;let photo=null,pan={x:0,y:0},tpl='news';
+cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news';
 function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity;const s=Math.min(aw/W,maxH/H);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
 const scheduleFit=()=>requestAnimationFrame(fit);
 addEventListener('resize',scheduleFit);
@@ -838,8 +840,10 @@ const DRAW={news:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tr
 (()=>{const d=new Date();d.setDate(d.getDate()+100);$('u_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const EXTRA_TEMPLATE_IDS=['job_role','job_org','job_loc','job_dead','job_apply','promo_brand','promo_name','promo_price','promo_offer','promo_cta','fund_title','fund_goal','fund_raised','fund_when','fund_cta'],extraFontSeen=new Set();
 function ensureExtraTemplateFonts(){const t=lang+EXTRA_TEMPLATE_IDS.map(k=>$(k).value).join('');if(extraFontSeen.has(t))return;extraFontSeen.add(t);Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`800 60px Mukta`,`800 46px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
-function draw(){DRAW[tpl]();ensureFonts();if(tpl==='job'||tpl==='promo'||tpl==='fund')ensureExtraTemplateFonts()}
+function drawSafeGuides(){ctx.save();ctx.strokeStyle='rgba(0,184,217,.9)';ctx.lineWidth=3;ctx.setLineDash([14,10]);ctx.strokeRect(W*.07,H*.07,W*.86,H*.86);ctx.setLineDash([]);ctx.font=`600 20px ${ff()}`;ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='rgba(0,120,150,.9)';ctx.fillText('SAFE AREA',W*.07+8,H*.07+8);ctx.restore()}
+function draw(){DRAW[tpl]();if($('safe_guides')?.checked)drawSafeGuides();ensureFonts();if(tpl==='job'||tpl==='promo'||tpl==='fund')ensureExtraTemplateFonts()}
 if($('highlight_color'))$('highlight_color').onchange=draw;
+if($('safe_guides'))$('safe_guides').onchange=draw;
 const seen=new Set();
 function ensureFonts(){const t=lang+$('t_head').value+$('t_sub').value+$('q_text').value+$('q_name').value+$('q_role').value+$('b_tag').value+$('s_num').value+$('s_lab').value+$('s_desc').value+$('tr_tag').value+$('tr_name').value+$('tr_dates').value+$('tr_msg').value+['e_title','e_when','e_where','e_cta','sp_lab','sp_a','sp_b','sp_sa','sp_sb','sp_st','sp_desc','p_q','p_opts','p_cta','l_title','l_items','fc_lab','fc_claim','fc_exp','m_title','m_rows','m_note','g_title','g_sub','g_from','w_city','w_temp','w_cond','w_days','v_title','v_rows','v_note','tl_title','tl_rows','n_label','n_title','n_body','n_info','n_foot','c_lab','c_cons','c_name','c_party','c_votes','c_rows','t2_title','t2_sub','t2_total','t2_maj','t2_rows','lc_lab','lc_place','lc_r1','lc_p1','lc_r2','lc_p2','lc_note','pr_title','pr_rows','pr_note','pv_title','pv_rows','u_year','u_dtext','u_note','ec_title','ec_rows','cp_lab','cp_name','cp_post','cp_party','cp_area','cp_pts','vg_title','vg_rows','cl_title','cl_sub','cl_rows','fx_lab','fx_a','fx_b','fx_date','fx_time','fx_venue','fx_tv','lv_lab','lv_a','lv_b','lv_sa','lv_sb','lv_min','lv_ev','pm_lab','pm_name','pm_team','pm_stats','tb_title','tb_sub','tb_rows','cr_lab','cr_a','cr_as','cr_ao','cr_b','cr_bs','cr_bo','cr_res','cr_top','lu_lab','lu_team','lu_names','lu_coach','sc_title','sc_unit','sc_rows','md_title','md_rows','h_lab','h_a','h_b','h_fa','h_fb','h_rec','h_when','st_lab','st_a','st_b','st_rows'].map(k=>$(k).value).join('')+'०१२३४५६७८९'+$('t_date').value+'खबरकोचा“';if(seen.has(t))return;seen.add(t);
   Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`500 30px Poppins`,`800 60px Mukta`,`500 30px Mukta`,`800 46px "Noto Sans Devanagari"`,`500 30px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
@@ -892,17 +896,28 @@ function setLang(l){if(l===lang)return;const o=SAMPLES[lang],h=$('t_head'),su=$(
   if(wasAuto)today();else draw()}
 $('lang_en').onclick=()=>setLang('en');$('lang_ne').onclick=()=>setLang('ne');
 $('todayBtn').onclick=today;today();
-$('f_img').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;pan={x:0,y:0};draw()};im.src=URL.createObjectURL(f)};
+function openDraftDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('post-maker-drafts',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('drafts'))req.result.createObjectStore('drafts')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function saveDraft(){const controls={};document.querySelectorAll('.ctl input[id],.ctl textarea[id],.ctl select[id]').forEach(el=>{if(el.type!=='file')controls[el.id]=el.type==='checkbox'?el.checked:el.value});const db=await openDraftDB(),tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put({controls,tpl,lang,pan,photoBlob,savedAt:Date.now()},'latest');await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close()}
+async function loadDraft(){const db=await openDraftDB(),tx=db.transaction('drafts','readonly'),req=tx.objectStore('drafts').get('latest'),draft=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();if(!draft)return false;
+  Object.entries(draft.controls||{}).forEach(([id,value])=>{const el=$(id);if(el){if(el.type==='checkbox')el.checked=!!value;else el.value=value}});
+  lang=draft.lang||'en';$('lang_en').classList.toggle('on',lang==='en');$('lang_ne').classList.toggle('on',lang==='ne');tpl=draft.tpl||'news';$('tpl_sel').value=tpl;document.querySelectorAll('[data-t]').forEach(el=>el.classList.toggle('hide',!el.dataset.t.split(' ').includes(tpl)));
+  photoBlob=draft.photoBlob||null;photo=null;if(photoBlob){const im=new Image(),url=URL.createObjectURL(photoBlob);await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url});photo=im}
+  pan=draft.pan||{x:0,y:0};ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};draw();return true}
+$('saveDraft').onclick=async()=>{const m=$('msg');try{await saveDraft();m.textContent='Draft saved on this device ✓'}catch(e){m.textContent='Could not save draft: '+(e.message||'storage unavailable')}};
+$('loadDraft').onclick=async()=>{const m=$('msg');try{m.textContent=await loadDraft()?'Draft opened ✓':'No saved draft found on this device'}catch(e){m.textContent='Could not open draft: '+(e.message||'storage unavailable')}};
+$('f_img').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{photo=im;photoBlob=f;pan={x:0,y:0};draw()};im.src=URL.createObjectURL(f)};
 $('dl').onclick=async()=>{
   const m=$('msg');m.textContent='Creating image…';
   try{
-    await document.fonts.ready;draw();
+    await document.fonts.ready;const showGuides=$('safe_guides').checked;$('safe_guides').checked=false;
+    try{
+    draw();
     let blob;
     const quality=$('quality').value;
     if(quality!=='standard'){
       const targetHeight=({720:900,1080:1350,'2k':2000,'4k':4000})[quality],scale=targetHeight/H;cv.width=Math.round(W*scale);cv.height=targetHeight;
       ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);DRAW[tpl]();
-      try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}finally{cv.width=W;cv.height=H;draw();scheduleFit()}
+      try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}finally{cv.width=W;cv.height=H;scheduleFit()}
     }else blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob)throw new Error('Could not create image');
     const filename=(tpl==='news'?'social':tpl)+'-post'+(quality!=='standard'?'-'+quality:'')+'.png';
@@ -910,6 +925,7 @@ $('dl').onclick=async()=>{
     if(dls)await dls.save({filename,data:blob});
     else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
     m.textContent='Saved ✓';
+    }finally{$('safe_guides').checked=showGuides;draw();scheduleFit()}
   }catch(e){m.textContent=(e&&e.code==='declined')?'Download cancelled.':'Could not save: '+((e&&e.message)||'try again')}
 };
 const ptrs=new Map();let pd=0;const zEl=$('zoom'),clampZ=v=>Math.min(400,Math.max(30,v));
