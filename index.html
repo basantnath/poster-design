@@ -201,7 +201,7 @@ Yellow cards | 1 | 3</textarea></div>
 const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news';
-function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity;const s=Math.min(aw/W,maxH/H);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
+function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity,maxW=innerWidth>=1200?460:Infinity;const s=Math.min(aw/W,maxH/H,maxW/W);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
 const scheduleFit=()=>requestAnimationFrame(fit);
 addEventListener('resize',scheduleFit);
 if('ResizeObserver'in window)new ResizeObserver(scheduleFit).observe($('prevBox'));
