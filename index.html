@@ -208,7 +208,7 @@ function wrapHead(paras,fs,maxW=W-60,wt=800){const out=[];for(const ws of paras)
 function wrapText(t,font,maxW){ctx.font=font;const out=[];t.split('\n').forEach(p=>{let cur='';p.split(' ').forEach(w=>{const n=cur?cur+' '+w:w;if(cur&&ctx.measureText(n).width>maxW){out.push(cur);cur=w}else cur=n});out.push(cur)});return out}
 
 const showLogo=()=>$('show_logo').checked,showDate=()=>$('show_date').checked,fk=()=>$('fade').value/100;
-const brandLogo=new Image();brandLogo.src='khabar-brand-name-7680x4052%20(1).png';brandLogo.onload=()=>draw();
+const brandLogo=new Image();brandLogo.src='khabar-brand-name-7680x4052%20(3).png';brandLogo.onload=()=>draw();
 function hdr(){
   ctx.textBaseline='middle';
   if(showLogo()&&brandLogo.complete&&brandLogo.naturalWidth){
