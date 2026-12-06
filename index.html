@@ -42,8 +42,6 @@ select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid
   <div class="prev" id="prevBox"><div id="wrap"><canvas id="cv"></canvas></div></div>
 
   <div class="ctl">
-    <label style="margin-top:0">Post size</label>
-    <select id="size_sel"><option value="1122x1402">Original · 1122 × 1402 (default)</option><option value="1080x1350">Instagram portrait · 1080 × 1350</option><option value="1080x1080">Instagram square · 1080 × 1080</option><option value="1200x1200">Facebook square · 1200 × 1200</option></select>
     <label style="margin-top:0">Template</label>
     <select id="tpl_sel"><option value="news">📰 News post</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option></select>
     <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
@@ -198,7 +196,7 @@ Yellow cards | 1 | 3</textarea></div>
 const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;let photo=null,pan={x:0,y:0},tpl='news';
-function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity;const s=Math.min(aw/cv.width,maxH/cv.height);cv.style.width=(cv.width*s)+'px';cv.style.height=(cv.height*s)+'px'}
+function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity;const s=Math.min(aw/W,maxH/H);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
 const scheduleFit=()=>requestAnimationFrame(fit);
 addEventListener('resize',scheduleFit);
 if('ResizeObserver'in window)new ResizeObserver(scheduleFit).observe($('prevBox'));
@@ -835,8 +833,7 @@ const DRAW={news:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tr
 (()=>{const d=new Date();d.setDate(d.getDate()+100);$('u_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const EXTRA_TEMPLATE_IDS=['job_role','job_org','job_loc','job_dead','job_apply','promo_brand','promo_name','promo_price','promo_offer','promo_cta','fund_title','fund_goal','fund_raised','fund_when','fund_cta'],extraFontSeen=new Set();
 function ensureExtraTemplateFonts(){const t=lang+EXTRA_TEMPLATE_IDS.map(k=>$(k).value).join('');if(extraFontSeen.has(t))return;extraFontSeen.add(t);Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`800 60px Mukta`,`800 46px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
-function draw(){const [ow,oh]=$('size_sel').value.split('x').map(Number),scale=Math.min(ow/W,oh/H),ox=(ow-W*scale)/2,oy=(oh-H*scale)/2;if(cv.width!==ow||cv.height!==oh){cv.width=ow;cv.height=oh;scheduleFit()}ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,ow,oh);ctx.setTransform(scale,0,0,scale,ox,oy);DRAW[tpl]();ensureFonts();if(tpl==='job'||tpl==='promo'||tpl==='fund')ensureExtraTemplateFonts()}
-$('size_sel').onchange=draw;
+function draw(){DRAW[tpl]();ensureFonts();if(tpl==='job'||tpl==='promo'||tpl==='fund')ensureExtraTemplateFonts()}
 const seen=new Set();
 function ensureFonts(){const t=lang+$('t_head').value+$('t_sub').value+$('q_text').value+$('q_name').value+$('q_role').value+$('b_tag').value+$('s_num').value+$('s_lab').value+$('s_desc').value+$('tr_tag').value+$('tr_name').value+$('tr_dates').value+$('tr_msg').value+['e_title','e_when','e_where','e_cta','sp_lab','sp_a','sp_b','sp_sa','sp_sb','sp_st','sp_desc','p_q','p_opts','p_cta','l_title','l_items','fc_lab','fc_claim','fc_exp','m_title','m_rows','m_note','g_title','g_sub','g_from','w_city','w_temp','w_cond','w_days','v_title','v_rows','v_note','tl_title','tl_rows','n_label','n_title','n_body','n_info','n_foot','c_lab','c_cons','c_name','c_party','c_votes','c_rows','t2_title','t2_sub','t2_total','t2_maj','t2_rows','lc_lab','lc_place','lc_r1','lc_p1','lc_r2','lc_p2','lc_note','pr_title','pr_rows','pr_note','pv_title','pv_rows','u_year','u_dtext','u_note','ec_title','ec_rows','cp_lab','cp_name','cp_post','cp_party','cp_area','cp_pts','vg_title','vg_rows','cl_title','cl_sub','cl_rows','fx_lab','fx_a','fx_b','fx_date','fx_time','fx_venue','fx_tv','lv_lab','lv_a','lv_b','lv_sa','lv_sb','lv_min','lv_ev','pm_lab','pm_name','pm_team','pm_stats','tb_title','tb_sub','tb_rows','cr_lab','cr_a','cr_as','cr_ao','cr_b','cr_bs','cr_bo','cr_res','cr_top','lu_lab','lu_team','lu_names','lu_coach','sc_title','sc_unit','sc_rows','md_title','md_rows','h_lab','h_a','h_b','h_fa','h_fb','h_rec','h_when','st_lab','st_a','st_b','st_rows'].map(k=>$(k).value).join('')+'०१२३४५६७८९'+$('t_date').value+'खबरकोचा“';if(seen.has(t))return;seen.add(t);
   Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`500 30px Poppins`,`800 60px Mukta`,`500 30px Mukta`,`800 46px "Noto Sans Devanagari"`,`500 30px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
