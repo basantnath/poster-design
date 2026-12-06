@@ -217,7 +217,6 @@ function hdr(){
   if(showDate()){
   const dt=$('t_date').value.toUpperCase();ctx.font=`800 27px ${ff()}`;const tw=ctx.measureText(dt).width;
   const pw=tw+20+34+12+26+6,px=W-44-pw;
-  rr(px,56,pw,60,30);ctx.fillStyle='#fdecee';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=RED;ctx.stroke();
   ctx.save();ctx.translate(px+3+20,86-17);ctx.scale(34/24,34/24);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.lineCap='round';
   rr(3,5,18,16,3);ctx.stroke();ctx.stroke(new Path2D('M3 10h18M8 3v4M16 3v4'));ctx.restore();
   ctx.fillStyle=RED;ctx.font=`800 27px ${ff()}`;ctx.fillText(dt,px+3+20+34+12,87);}
