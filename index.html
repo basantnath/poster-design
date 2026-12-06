@@ -187,6 +187,7 @@ Yellow cards | 1 | 3</textarea></div>
     </div>
     <div id="s_quote" class="hide" data-t="quote"><label>Quote size</label><input type="range" id="qs" min="34" max="76" value="54"></div>
     <div class="hint">🔒 Text logo and brand color are locked.</div>
+    <label>Download quality</label><select id="quality"><option value="standard">Standard · 1122 × 1402</option><option value="4k">4K · 3201 × 4000</option></select>
     <button class="go" id="dl">Download PNG</button>
     <div id="msg"></div>
   </div>
@@ -891,9 +892,14 @@ $('dl').onclick=async()=>{
   const m=$('msg');m.textContent='Creating image…';
   try{
     await document.fonts.ready;draw();
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    let blob;
+    if($('quality').value==='4k'){
+      const scale=4000/H;cv.width=Math.round(W*scale);cv.height=4000;
+      ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);DRAW[tpl]();
+      try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}finally{cv.width=W;cv.height=H;draw();scheduleFit()}
+    }else blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob)throw new Error('Could not create image');
-    const filename=(tpl==='news'?'social':tpl)+'-post.png';
+    const filename=(tpl==='news'?'social':tpl)+'-post'+($('quality').value==='4k'?'-4k':'')+'.png';
     const dls=typeof claude!=='undefined'&&claude?.use?await claude.use('downloads'):null;
     if(dls)await dls.save({filename,data:blob});
     else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
