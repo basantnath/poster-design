@@ -212,7 +212,6 @@ const brandLogo=new Image();brandLogo.src='khabar-brand-name-7680x4052%20(1).png
 function hdr(){
   ctx.textBaseline='middle';
   if(showLogo()&&brandLogo.complete&&brandLogo.naturalWidth){
-    rr(32,24,236,124,18);ctx.fillStyle='#241810';ctx.fill();
     ctx.drawImage(brandLogo,40,27,220,116);
   }
   if(showDate()){
