@@ -77,9 +77,9 @@ select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid v
       <button type="button" id="download_latest" class="go" style="margin-top:7px;padding:9px">Download this post</button>
     </details>
     <label style="margin-top:0">Template</label>
-    <select id="tpl_sel"><option value="news">📰 News post</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="list">📋 Top stories list</option><option value="notice">📢 Public notice</option><option value="info">📊 Editorial infographic</option><option value="movie">🎬 Movie collection</option><option value="youtube">▶️ Most viewed YouTube</option><option value="follow">⭐ Most followed people</option><option value="music">🎵 Music streaming chart</option><option value="rank">🏆 Top ranking</option><option value="population">🌍 Country comparison</option><option value="forecast">🌦️ 3-day weather</option><option value="development">📈 Development indicators</option></select>
+    <select id="tpl_sel"><option value="news">📰 News post</option><option value="news_overlay">📰 News overlay · Video</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="list">📋 Top stories list</option><option value="notice">📢 Public notice</option><option value="info">📊 Editorial infographic</option><option value="movie">🎬 Movie collection</option><option value="youtube">▶️ Most viewed YouTube</option><option value="follow">⭐ Most followed people</option><option value="music">🎵 Music streaming chart</option><option value="rank">🏆 Top ranking</option><option value="population">🌍 Country comparison</option><option value="forecast">🌦️ 3-day weather</option><option value="development">📈 Development indicators</option></select>
     <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
-    <div id="f_news" data-t="news breaking split bold">
+    <div id="f_news" data-t="news news_overlay breaking split bold">
     <label>Headline (wrap words in *stars* to highlight)</label>
     <textarea id="t_head">*MARVEL FANS SPOT A CLUE!*
 *Cillian Murphy* could Be hiding behind Dr. Doom’s mask</textarea>
@@ -231,7 +231,7 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
     <button type="button" id="resetImg" style="margin-top:8px;width:100%">Reset photo position</button>
     <label>Fade size</label><input type="range" id="fade" min="0" max="200" value="100">
     <div class="hint">Soft blend between the text area and the photo. Left = sharp edge, right = longer fade.</div>
-    <div class="row" id="s_news" data-t="news breaking split bold">
+    <div class="row" id="s_news" data-t="news news_overlay breaking split bold">
       <div><label>Headline size</label><input type="range" id="hs" min="40" max="80" value="62"></div>
       <div><label>Subtitle size</label><input type="range" id="ss" min="22" max="40" value="29"></div>
     </div>
@@ -247,7 +247,7 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
 <script>
 const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
-cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news';
+cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news',exporting=false;
 function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity,maxW=innerWidth>=1200?460:Infinity;const s=Math.min(aw/W,maxH/H,maxW/W);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
 const scheduleFit=()=>requestAnimationFrame(fit);
 addEventListener('resize',scheduleFit);
@@ -282,11 +282,12 @@ function drawNews(){
   const sTop=y0+lines.length*pitch+4;
   const sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-80);
   const b=sTop+sub.length*slh+6;
-  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  const overlay=tpl==='news_overlay';ctx.clearRect(0,0,W,H);if(!overlay){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}
   // photo
   const pt=Math.min(300,b-40),ph=H-pt;
   ctx.save();ctx.beginPath();ctx.rect(0,pt,W,ph);ctx.clip();
-  if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
+  if(overlay){if(!exporting){ctx.fillStyle='#f1efec';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`600 30px ${ff()}`;ctx.textAlign='center';ctx.fillText('VIDEO SHOWS THROUGH HERE',W/2,pt+ph/2);ctx.textAlign='left'}}
+  else if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
     ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.drawImage(photo,(W-dw)/2+pan.x,pt+(ph-dh)/2+pan.y,dw,dh)}
   else{ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,pt+ph/2);ctx.textAlign='left'}
   ctx.restore();
@@ -932,7 +933,7 @@ function drawRankTemplate(kind){
   });ctx.textAlign='left';ctx.textBaseline='alphabetic';
   ctx.textAlign='right';ctx.font=`600 19px ${ff()}`;ctx.fillStyle='#948b87';ctx.fillText(metric.toUpperCase(),W-64,H-20);ctx.textAlign='left';
 }
-const DRAW={news:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,job:drawJob,promo:drawPromo,fund:drawFund,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats,info:drawInfoGraphic,movie:()=>drawRankTemplate('movie'),youtube:()=>drawRankTemplate('youtube'),follow:()=>drawRankTemplate('follow'),music:()=>drawRankTemplate('music'),rank:()=>drawRankTemplate('rank'),population:()=>drawRankTemplate('population'),forecast:()=>drawRankTemplate('forecast'),development:()=>drawRankTemplate('development')};
+const DRAW={news:drawNews,news_overlay:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,job:drawJob,promo:drawPromo,fund:drawFund,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats,info:drawInfoGraphic,movie:()=>drawRankTemplate('movie'),youtube:()=>drawRankTemplate('youtube'),follow:()=>drawRankTemplate('follow'),music:()=>drawRankTemplate('music'),rank:()=>drawRankTemplate('rank'),population:()=>drawRankTemplate('population'),forecast:()=>drawRankTemplate('forecast'),development:()=>drawRankTemplate('development')};
 (()=>{const d=new Date();d.setDate(d.getDate()+100);$('u_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const EXTRA_TEMPLATE_IDS=['job_role','job_org','job_loc','job_dead','job_apply','promo_brand','promo_name','promo_price','promo_offer','promo_cta','fund_title','fund_goal','fund_raised','fund_when','fund_cta','x_title','x_sub','x_metric','x_rows'],extraFontSeen=new Set();
 function ensureExtraTemplateFonts(){const t=lang+EXTRA_TEMPLATE_IDS.map(k=>$(k).value).join('');if(extraFontSeen.has(t))return;extraFontSeen.add(t);Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`800 60px Mukta`,`800 46px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
@@ -1041,23 +1042,23 @@ $('download_latest').onclick=()=>$('dl').click();
 $('dl').onclick=async()=>{
   const m=$('msg');m.textContent='Creating image…';
   try{
-    await document.fonts.ready;const showGuides=$('safe_guides').checked;$('safe_guides').checked=false;
+    await document.fonts.ready;const showGuides=$('safe_guides').checked;$('safe_guides').checked=false;exporting=true;
     try{
     draw();
     let blob;
     const quality=$('quality').value;
     if(quality!=='standard'){
       const targetHeight=({720:900,1080:1350,'2k':2000,'4k':4000})[quality],scale=targetHeight/H;cv.width=Math.round(W*scale);cv.height=targetHeight;
-      ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);DRAW[tpl]();
+      ctx.setTransform(scale,0,0,scale,0,0);if(tpl!=='news_overlay'){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}DRAW[tpl]();
       try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}finally{cv.width=W;cv.height=H;scheduleFit()}
     }else blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob)throw new Error('Could not create image');
-    const filename=(tpl==='news'?'social':tpl)+'-post'+(quality!=='standard'?'-'+quality:'')+'.png';
+    const filename=(tpl==='news'?'social':tpl==='news_overlay'?'news-video-overlay':tpl)+'-post'+(quality!=='standard'?'-'+quality:'')+'.png';
     const dls=typeof claude!=='undefined'&&claude?.use?await claude.use('downloads'):null;
     if(dls)await dls.save({filename,data:blob});
     else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
     m.textContent='Saved ✓';
-    }finally{$('safe_guides').checked=showGuides;draw();scheduleFit()}
+    }finally{exporting=false;$('safe_guides').checked=showGuides;draw();scheduleFit()}
   }catch(e){m.textContent=(e&&e.code==='declined')?'Download cancelled.':'Could not save: '+((e&&e.message)||'try again')}
 };
 const ptrs=new Map();let pd=0;const zEl=$('zoom'),clampZ=v=>Math.min(400,Math.max(30,v));
