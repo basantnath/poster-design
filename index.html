@@ -283,9 +283,9 @@ function drawNews(){
   const sTop=y0+lines.length*pitch+4;
   const sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-80);
   const b=sTop+sub.length*slh+6;
-  ctx.clearRect(0,0,W,H);if(tpl!=='news_overlay'){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,tpl==='news_overlay'?b:H);
   // photo
-  const pt=Math.min(300,b-40),ph=H-pt;
+  const pt=tpl==='news_overlay'?b:Math.min(300,b-40),ph=H-pt;
   ctx.save();ctx.beginPath();ctx.rect(0,pt,W,ph);ctx.clip();
   if(photo&&tpl!=='news_overlay'){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
     ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.drawImage(photo,(W-dw)/2+pan.x,pt+(ph-dh)/2+pan.y,dw,dh)}
