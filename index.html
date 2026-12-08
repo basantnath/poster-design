@@ -78,7 +78,7 @@ select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid v
     </details>
     <label style="margin-top:0">Template</label>
     <select id="tpl_sel"><option value="news">📰 News post</option><option value="news_overlay">📰 News overlay · Video</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="list">📋 Top stories list</option><option value="notice">📢 Public notice</option><option value="info">📊 Editorial infographic</option><option value="movie">🎬 Movie collection</option><option value="youtube">▶️ Most viewed YouTube</option><option value="follow">⭐ Most followed people</option><option value="music">🎵 Music streaming chart</option><option value="rank">🏆 Top ranking</option><option value="population">🌍 Country comparison</option><option value="forecast">🌦️ 3-day weather</option><option value="development">📈 Development indicators</option></select>
-    <div id="news_overlay_size_control" class="hide"><label>Video overlay size</label><select id="news_overlay_size"><option value="1122x1402">Portrait post · 4:5</option><option value="1080x1920">Story / Reel · 9:16</option><option value="1080x1080">Square · 1:1</option><option value="1920x1080">Landscape · 16:9</option></select><div class="hint">Size options apply only to News overlay · Video.</div></div>
+    <div id="news_overlay_size_control" class="hide"><label>Video overlay size</label><select id="news_overlay_size"><option value="1122x1402">Portrait post · 4:5</option><option value="1080x1920">Story / Reel · 9:16</option><option value="1080x1080">Square · 1:1</option><option value="1920x1080">Landscape · 16:9</option></select><label>Overlay position</label><select id="news_overlay_position"><option value="bottom">Bottom · text then logo/date</option><option value="top">Top · logo/date then text</option></select><div class="hint">Size and position apply only to News overlay · Video.</div></div>
     <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
     <div id="f_news" data-t="news news_overlay breaking split bold">
     <label>Headline (wrap words in *stars* to highlight)</label>
@@ -307,20 +307,26 @@ function drawNews(){
   sub.forEach((l,i)=>ctx.fillText(l,W/2,sTop+ss*1.05+i*slh));ctx.textAlign='left';
 }
 function drawNewsVideoOverlay(){
-  const ne=lang==='ne',baseScale=W/1122,headText=$('t_head').value,subText=$('t_sub').value;
+  const ne=lang==='ne',baseScale=W/1122,topPosition=$('news_overlay_position').value==='top';
   let contentScale=baseScale,fs,ss,pitch,slh,lines,sub,footerH;
-  const measure=()=>{fs=+$('hs').value*contentScale*(ne?1.1:1);ss=+$('ss').value*contentScale*(ne?1.08:1);pitch=fs*(ne?1.5:1.28);slh=ss*(ne?1.55:1.4);lines=wrapHead(parse(headText),fs,W-80*baseScale);sub=wrapText(subText,`500 ${ss}px ${ff()}`,W-80*baseScale);const logoH=(showLogo()||showDate()?116*contentScale:0);footerH=logoH+18*contentScale+lines.length*pitch+8*contentScale+sub.length*slh+24*contentScale};
+  const measure=()=>{fs=+$('hs').value*contentScale*(ne?1.1:1);ss=+$('ss').value*contentScale*(ne?1.08:1);pitch=fs*(ne?1.5:1.28);slh=ss*(ne?1.55:1.4);lines=wrapHead(parse($('t_head').value),fs,W-80*baseScale);sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-80*baseScale);const logoH=(showLogo()||showDate()?116*contentScale:0);footerH=18*contentScale+lines.length*pitch+8*contentScale+sub.length*slh+12*contentScale+logoH+8*contentScale};
   measure();for(let i=0;i<5&&footerH>H*.82;i++){contentScale*=H*.82/footerH;measure()}
-  const top=Math.max(0,H-footerH),fadeH=Math.min(top,320*fk()*contentScale),logoH=(showLogo()||showDate()?116*contentScale:0),headlineY=top+logoH+18*contentScale;
+  const logoH=(showLogo()||showDate()?116*contentScale:0),top=Math.max(0,H-footerH),fadeH=Math.min(top,320*fk()*contentScale);
   ctx.clearRect(0,0,W,H);
   if(!exporting){ctx.fillStyle='#f1efec';ctx.fillRect(0,0,W,H);ctx.fillStyle='#9a8c82';ctx.font=`600 ${Math.max(18,26*baseScale)}px ${ff()}`;ctx.textAlign='center';ctx.fillText('VIDEO SHOWS THROUGH HERE',W/2,Math.max(40,top*.5));ctx.textAlign='left'}
+  if(topPosition){
+    const y0=(showLogo()||showDate()?158:50)*contentScale,sTop=y0+lines.length*pitch+4*contentScale,photoStart=sTop+sub.length*slh+6*contentScale,photoFade=Math.min(H-photoStart,320*fk()*contentScale);
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,W,photoStart);if(photoFade>0){const g=ctx.createLinearGradient(0,photoStart,0,photoStart+photoFade);[[0,1],[.1,.97],[.25,.88],[.42,.68],[.6,.42],[.78,.18],[.92,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));ctx.fillStyle=g;ctx.fillRect(0,photoStart,W,photoFade)}hdrAt(27*contentScale,contentScale);
+    ctx.textBaseline='alphabetic';const pad=fs*.18;lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs),base=y0+i*pitch+fs*(ne?1.12:1);ctx.font=`800 ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=(W-tw)/2;runs.forEach(r=>{if(r.h){ctx.fillStyle=highlightColor();ctx.fillRect(x,base-fs*(ne?1.06:.84),r.w,fs*(ne?1.46:1.08));ctx.fillStyle=highlightTextColor();ctx.fillText(r.t,x+pad,base)}else{ctx.fillStyle='#000';ctx.fillText(r.t,x,base)}x+=r.w+sp})});
+    ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='#1a1a1a';ctx.textAlign='center';sub.forEach((line,i)=>ctx.fillText(line,W/2,sTop+ss*1.05+i*slh));ctx.textAlign='left';ctx.textBaseline='alphabetic';return
+  }
   if(fadeH>0){const g=ctx.createLinearGradient(0,top-fadeH,0,top);[[0,0],[.12,.03],[.28,.1],[.46,.28],[.64,.55],[.82,.82],[1,1]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));ctx.fillStyle=g;ctx.fillRect(0,top-fadeH,W,fadeH)}
   ctx.fillStyle='#fff';ctx.fillRect(0,top,W,H-top);
-  if(logoH)hdrAt(top+8*contentScale,contentScale);
-  ctx.textBaseline='alphabetic';const pad=fs*.18;
+  const headlineY=top+18*contentScale;ctx.textBaseline='alphabetic';const pad=fs*.18;
   lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs),base=headlineY+i*pitch+fs*(ne?1.12:1);ctx.font=`800 ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=(W-tw)/2;
     runs.forEach(r=>{if(r.h){ctx.fillStyle=highlightColor();ctx.fillRect(x,base-fs*(ne?1.06:.84),r.w,fs*(ne?1.46:1.08));ctx.fillStyle=highlightTextColor();ctx.fillText(r.t,x+pad,base)}else{ctx.fillStyle='#000';ctx.fillText(r.t,x,base)}x+=r.w+sp})});
   const subY=headlineY+lines.length*pitch+8*contentScale;ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='#1a1a1a';ctx.textAlign='center';sub.forEach((line,i)=>ctx.fillText(line,W/2,subY+ss*1.05+i*slh));ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(logoH)hdrAt(subY+sub.length*slh+12*contentScale,contentScale);
 }
 
 function drawQuote(){
@@ -989,7 +995,7 @@ function setTplCanvas(t){if(t==='news_overlay'){[W,H]=$('news_overlay_size').val
 function setTpl(t){if(t===tpl)return;if(X_DEFAULTS[tpl]){X_STATE[tpl]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));X_MEDIA_STATE[tpl]=X_ROW_PHOTOS[tpl]||[]}ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};tpl=t;setTplCanvas(t);const n=ST[t]||{photo:null,pan:{x:0,y:0},zoom:100,fade:100};ST[t]=n;({photo,pan}=n);$('zoom').value=n.zoom;$('fade').value=n.fade;
   if(X_DEFAULTS[t]){const vals=X_STATE[t]||X_DEFAULTS[t];X_FIELDS.forEach(id=>$(id).value=vals[id]);X_ROW_PHOTOS[t]=X_MEDIA_STATE[t]||X_ROW_PHOTOS[t]||[];$('x_title_label').textContent=X_LABELS[t][0];$('x_metric_label').textContent=X_LABELS[t][1];$('x_photo_hint').textContent='Choose Square or Circle above. Uploaded photos use a soft fade at the top and bottom.';renderXRows()}
   document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('hide',!e.dataset.t.split(' ').includes(t)));draw()}
-$('tpl_sel').onchange=e=>setTpl(e.target.value);$('news_overlay_size').onchange=()=>{if(tpl!=='news_overlay')return;setTplCanvas(tpl);draw()};
+$('tpl_sel').onchange=e=>setTpl(e.target.value);$('news_overlay_size').onchange=()=>{if(tpl!=='news_overlay')return;setTplCanvas(tpl);draw()};$('news_overlay_position').onchange=()=>{if(tpl==='news_overlay')draw()};
 const NS2={e_title:{en:'*Annual Youth Festival* 2026',ne:'*वार्षिक युवा महोत्सव* २०८३'},e_when:{en:'Dec 20, 2026 · 10:00 AM',ne:'पुस ५, २०८३ · बिहान १० बजे'},e_where:{en:'City Hall Grounds',ne:'टाउन हल मैदान'},e_cta:{en:'Free entry · Everyone welcome',ne:'निःशुल्क प्रवेश · सबैलाई स्वागत छ'},
 sp_lab:{en:'MATCH RESULT',ne:'खेल नतिजा'},sp_a:{en:'Team A',ne:'टिम ए'},sp_b:{en:'Team B',ne:'टिम बी'},sp_sa:{en:'2',ne:'२'},sp_sb:{en:'1',ne:'१'},sp_st:{en:'FULL TIME',ne:'पूर्ण समय'},sp_desc:{en:'A late goal sealed a *thrilling win* in front of a packed stadium',ne:'खचाखच भरिएको स्टेडियममा *रोमाञ्चक जित*'},
 p_q:{en:'Should the city ban *plastic bags*?',ne:'सहरमा *प्लास्टिक झोला* प्रतिबन्ध लगाउनुपर्छ?'},p_opts:{en:'Yes, ban them\nNo, not yet\nNot sure',ne:'हो, लगाउनुपर्छ\nहोइन, अहिले होइन\nथाहा छैन'},p_cta:{en:'Vote in the comments 👇',ne:'कमेन्टमा आफ्नो मत दिनुहोस् 👇'},
