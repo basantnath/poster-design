@@ -78,6 +78,7 @@ select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid v
     </details>
     <label style="margin-top:0">Template</label>
     <select id="tpl_sel"><option value="news">📰 News post</option><option value="news_overlay">📰 News overlay · Video</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="list">📋 Top stories list</option><option value="notice">📢 Public notice</option><option value="info">📊 Editorial infographic</option><option value="movie">🎬 Movie collection</option><option value="youtube">▶️ Most viewed YouTube</option><option value="follow">⭐ Most followed people</option><option value="music">🎵 Music streaming chart</option><option value="rank">🏆 Top ranking</option><option value="population">🌍 Country comparison</option><option value="forecast">🌦️ 3-day weather</option><option value="development">📈 Development indicators</option></select>
+    <div id="news_overlay_size_control" class="hide"><label>Video overlay size</label><select id="news_overlay_size"><option value="1122x1402">Portrait post · 4:5</option><option value="1080x1920">Story / Reel · 9:16</option><option value="1080x1080">Square · 1:1</option><option value="1920x1080">Landscape · 16:9</option></select><div class="hint">Size options apply only to News overlay · Video.</div></div>
     <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
     <div id="f_news" data-t="news news_overlay breaking split bold">
     <label>Headline (wrap words in *stars* to highlight)</label>
@@ -245,7 +246,7 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
 </div>
 
 <script>
-const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
+let W=1122,H=1402;const RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news',exporting=false;
 function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity,maxW=innerWidth>=1200?460:Infinity;const s=Math.min(aw/W,maxH/H,maxW/W);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
@@ -263,31 +264,31 @@ function wrapText(t,font,maxW){ctx.font=font;const out=[];t.split('\n').forEach(
 
 const showLogo=()=>$('show_logo').checked,showDate=()=>$('show_date').checked,fk=()=>$('fade').value/100;
 const brandLogo=new Image();brandLogo.src='khabar-brand-name-7680x4052%20(3).png';brandLogo.onload=()=>draw();
-function hdr(){
+function hdrAt(top=27,scale=1){
   ctx.textBaseline='middle';
   if(showLogo()&&brandLogo.complete&&brandLogo.naturalWidth){
-    ctx.drawImage(brandLogo,40,27,220,116);
+    ctx.drawImage(brandLogo,40*scale,top,220*scale,116*scale);
   }
   if(showDate()){
-  const dt=$('t_date').value.toUpperCase();ctx.font=`800 27px ${ff()}`;const tw=ctx.measureText(dt).width;
-  const pw=tw+20+34+12+26+6,px=W-44-pw;
-  ctx.save();ctx.translate(px+3+20,86-17);ctx.scale(34/24,34/24);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.lineCap='round';
+  const dt=$('t_date').value.toUpperCase();ctx.font=`800 ${27*scale}px ${ff()}`;const tw=ctx.measureText(dt).width;
+  const pw=tw+20*scale+34*scale+12*scale+26*scale+6*scale,px=W-44*scale-pw,dateY=top+59*scale;
+  ctx.save();ctx.translate(px+3*scale+20*scale,dateY-17*scale);ctx.scale(34/24*scale,34/24*scale);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.lineCap='round';
   rr(3,5,18,16,3);ctx.stroke();ctx.stroke(new Path2D('M3 10h18M8 3v4M16 3v4'));ctx.restore();
-  ctx.fillStyle=RED;ctx.font=`800 27px ${ff()}`;ctx.fillText(dt,px+3+20+34+12,87);}
+  ctx.fillStyle=RED;ctx.font=`800 ${27*scale}px ${ff()}`;ctx.fillText(dt,px+3*scale+20*scale+34*scale+12*scale,dateY+1*scale);}
   ctx.textBaseline='alphabetic';ctx.textAlign='left';
 }
+function hdr(){hdrAt()}
 function drawNews(){
   const ne=lang==='ne',fs=+$('hs').value*(ne?1.1:1),pitch=fs*(ne?1.5:1.28),y0=(showLogo()||showDate()?158:50),ss=+$('ss').value*(ne?1.08:1),slh=ss*(ne?1.55:1.4);
   const lines=wrapHead(parse($('t_head').value),fs);
   const sTop=y0+lines.length*pitch+4;
   const sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-80);
   const b=sTop+sub.length*slh+6;
-  const overlay=tpl==='news_overlay';ctx.clearRect(0,0,W,H);if(!overlay){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   // photo
   const pt=Math.min(300,b-40),ph=H-pt;
   ctx.save();ctx.beginPath();ctx.rect(0,pt,W,ph);ctx.clip();
-  if(overlay){if(!exporting){ctx.fillStyle='#f1efec';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`600 30px ${ff()}`;ctx.textAlign='center';ctx.fillText('VIDEO SHOWS THROUGH HERE',W/2,pt+ph/2);ctx.textAlign='left'}}
-  else if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
+  if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
     ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.drawImage(photo,(W-dw)/2+pan.x,pt+(ph-dh)/2+pan.y,dw,dh)}
   else{ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,pt+ph/2);ctx.textAlign='left'}
   ctx.restore();
@@ -304,6 +305,22 @@ function drawNews(){
   // subtitle
   ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='#1a1a1a';ctx.textAlign='center';
   sub.forEach((l,i)=>ctx.fillText(l,W/2,sTop+ss*1.05+i*slh));ctx.textAlign='left';
+}
+function drawNewsVideoOverlay(){
+  const ne=lang==='ne',baseScale=W/1122,headText=$('t_head').value,subText=$('t_sub').value;
+  let contentScale=baseScale,fs,ss,pitch,slh,lines,sub,footerH;
+  const measure=()=>{fs=+$('hs').value*contentScale*(ne?1.1:1);ss=+$('ss').value*contentScale*(ne?1.08:1);pitch=fs*(ne?1.5:1.28);slh=ss*(ne?1.55:1.4);lines=wrapHead(parse(headText),fs,W-80*baseScale);sub=wrapText(subText,`500 ${ss}px ${ff()}`,W-80*baseScale);const logoH=(showLogo()||showDate()?116*contentScale:0);footerH=logoH+18*contentScale+lines.length*pitch+8*contentScale+sub.length*slh+24*contentScale};
+  measure();for(let i=0;i<5&&footerH>H*.82;i++){contentScale*=H*.82/footerH;measure()}
+  const top=Math.max(0,H-footerH),fadeH=Math.min(top,320*fk()*contentScale),logoH=(showLogo()||showDate()?116*contentScale:0),headlineY=top+logoH+18*contentScale;
+  ctx.clearRect(0,0,W,H);
+  if(!exporting){ctx.fillStyle='#f1efec';ctx.fillRect(0,0,W,H);ctx.fillStyle='#9a8c82';ctx.font=`600 ${Math.max(18,26*baseScale)}px ${ff()}`;ctx.textAlign='center';ctx.fillText('VIDEO SHOWS THROUGH HERE',W/2,Math.max(40,top*.5));ctx.textAlign='left'}
+  if(fadeH>0){const g=ctx.createLinearGradient(0,top-fadeH,0,top);[[0,0],[.12,.03],[.28,.1],[.46,.28],[.64,.55],[.82,.82],[1,1]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));ctx.fillStyle=g;ctx.fillRect(0,top-fadeH,W,fadeH)}
+  ctx.fillStyle='#fff';ctx.fillRect(0,top,W,H-top);
+  if(logoH)hdrAt(top+8*contentScale,contentScale);
+  ctx.textBaseline='alphabetic';const pad=fs*.18;
+  lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs),base=headlineY+i*pitch+fs*(ne?1.12:1);ctx.font=`800 ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=(W-tw)/2;
+    runs.forEach(r=>{if(r.h){ctx.fillStyle=highlightColor();ctx.fillRect(x,base-fs*(ne?1.06:.84),r.w,fs*(ne?1.46:1.08));ctx.fillStyle=highlightTextColor();ctx.fillText(r.t,x+pad,base)}else{ctx.fillStyle='#000';ctx.fillText(r.t,x,base)}x+=r.w+sp})});
+  const subY=headlineY+lines.length*pitch+8*contentScale;ctx.font=`500 ${ss}px ${ff()}`;ctx.fillStyle='#1a1a1a';ctx.textAlign='center';sub.forEach((line,i)=>ctx.fillText(line,W/2,subY+ss*1.05+i*slh));ctx.textAlign='left';ctx.textBaseline='alphabetic';
 }
 
 function drawQuote(){
@@ -933,7 +950,7 @@ function drawRankTemplate(kind){
   });ctx.textAlign='left';ctx.textBaseline='alphabetic';
   ctx.textAlign='right';ctx.font=`600 19px ${ff()}`;ctx.fillStyle='#948b87';ctx.fillText(metric.toUpperCase(),W-64,H-20);ctx.textAlign='left';
 }
-const DRAW={news:drawNews,news_overlay:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,job:drawJob,promo:drawPromo,fund:drawFund,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats,info:drawInfoGraphic,movie:()=>drawRankTemplate('movie'),youtube:()=>drawRankTemplate('youtube'),follow:()=>drawRankTemplate('follow'),music:()=>drawRankTemplate('music'),rank:()=>drawRankTemplate('rank'),population:()=>drawRankTemplate('population'),forecast:()=>drawRankTemplate('forecast'),development:()=>drawRankTemplate('development')};
+const DRAW={news:drawNews,news_overlay:drawNewsVideoOverlay,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,job:drawJob,promo:drawPromo,fund:drawFund,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats,info:drawInfoGraphic,movie:()=>drawRankTemplate('movie'),youtube:()=>drawRankTemplate('youtube'),follow:()=>drawRankTemplate('follow'),music:()=>drawRankTemplate('music'),rank:()=>drawRankTemplate('rank'),population:()=>drawRankTemplate('population'),forecast:()=>drawRankTemplate('forecast'),development:()=>drawRankTemplate('development')};
 (()=>{const d=new Date();d.setDate(d.getDate()+100);$('u_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const EXTRA_TEMPLATE_IDS=['job_role','job_org','job_loc','job_dead','job_apply','promo_brand','promo_name','promo_price','promo_offer','promo_cta','fund_title','fund_goal','fund_raised','fund_when','fund_cta','x_title','x_sub','x_metric','x_rows'],extraFontSeen=new Set();
 function ensureExtraTemplateFonts(){const t=lang+EXTRA_TEMPLATE_IDS.map(k=>$(k).value).join('');if(extraFontSeen.has(t))return;extraFontSeen.add(t);Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`800 60px Mukta`,`800 46px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
@@ -968,10 +985,11 @@ const WB_COUNTRIES=[['NPL','Nepal'],['IND','India'],['BGD','Bangladesh']];
 function showFetchedRows(target,values,title,subtitle,metric){setTpl(target);$('x_title').value=title;$('x_sub').value=subtitle;$('x_metric').value=metric;writeXRows(values);X_ROW_PHOTOS[target]=[];X_MEDIA_STATE[target]=[];X_STATE[target]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));renderXRows();draw()}
 $('fetch_wb').onclick=async()=>{const button=$('fetch_wb'),indicator=$('wb_indicator').value,indicatorLabel=$('wb_indicator').selectedOptions[0].text;button.disabled=true;$('x_api_status').textContent='Fetching the latest available World Bank figures…';try{const results=await Promise.all(WB_COUNTRIES.map(async([code,name])=>{const url=`https://api.worldbank.org/v2/country/${code}/indicator/${encodeURIComponent(indicator)}?format=json&per_page=70`;const response=await fetch(url);if(!response.ok)throw new Error('World Bank request failed');const payload=await response.json(),record=(payload[1]||[]).find(row=>row.value!==null);if(!record)throw new Error(`No World Bank value found for ${name}`);let value=Number(record.value);const formatted=indicator==='SP.POP.TOTL'?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(value):new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(value);return[name,indicator==='NY.GDP.PCAP.CD'?'$'+formatted:formatted,`${record.date} · World Bank`]}));const target=indicator==='SP.POP.TOTL'?'population':'development';showFetchedRows(target,results,indicatorLabel+' by Country','World Bank · latest available values',indicatorLabel);$('x_api_status').textContent='Data loaded. Values and labels are editable; row photos can be added below.'}catch(error){$('x_api_status').textContent='Could not fetch World Bank data: '+(error.message||'try again')}finally{button.disabled=false}};
 $('fetch_weather').onclick=async()=>{const button=$('fetch_weather'),lat=Number($('wx_lat').value),lon=Number($('wx_lon').value);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){$('x_api_status').textContent='Enter valid latitude (−90 to 90) and longitude (−180 to 180).';return}button.disabled=true;$('x_api_status').textContent='Fetching a three-day Open-Meteo forecast…';try{const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,precipitation_probability_max&forecast_days=3&timezone=auto`,response=await fetch(url);if(!response.ok)throw new Error('Open-Meteo request failed');const data=await response.json(),days=data.daily;if(!days?.time?.length)throw new Error('No forecast returned for these coordinates');const rows=days.time.map((day,i)=>{const [y,m,d]=day.split('-').map(Number),label=new Intl.DateTimeFormat('en',{weekday:'short',month:'short',day:'numeric'}).format(new Date(y,m-1,d));return[label,`${Math.round(days.temperature_2m_max[i])}°C`,`${days.precipitation_probability_max?.[i]??'—'}% rain`]});showFetchedRows('forecast',rows,'3-Day Weather Forecast',`Open-Meteo · ${lat.toFixed(2)}, ${lon.toFixed(2)}`,'Daily high');$('x_api_status').textContent='Forecast loaded. Edit the figures or attach photos before downloading.'}catch(error){$('x_api_status').textContent='Could not fetch weather: '+(error.message||'try again')}finally{button.disabled=false}};
-function setTpl(t){if(t===tpl)return;if(X_DEFAULTS[tpl]){X_STATE[tpl]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));X_MEDIA_STATE[tpl]=X_ROW_PHOTOS[tpl]||[]}ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};tpl=t;const n=ST[t]||{photo:null,pan:{x:0,y:0},zoom:100,fade:100};ST[t]=n;({photo,pan}=n);$('zoom').value=n.zoom;$('fade').value=n.fade;
+function setTplCanvas(t){if(t==='news_overlay'){[W,H]=$('news_overlay_size').value.split('x').map(Number);$('news_overlay_size_control').classList.remove('hide')}else{W=1122;H=1402;$('news_overlay_size_control').classList.add('hide')}cv.width=W;cv.height=H;scheduleFit()}
+function setTpl(t){if(t===tpl)return;if(X_DEFAULTS[tpl]){X_STATE[tpl]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));X_MEDIA_STATE[tpl]=X_ROW_PHOTOS[tpl]||[]}ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};tpl=t;setTplCanvas(t);const n=ST[t]||{photo:null,pan:{x:0,y:0},zoom:100,fade:100};ST[t]=n;({photo,pan}=n);$('zoom').value=n.zoom;$('fade').value=n.fade;
   if(X_DEFAULTS[t]){const vals=X_STATE[t]||X_DEFAULTS[t];X_FIELDS.forEach(id=>$(id).value=vals[id]);X_ROW_PHOTOS[t]=X_MEDIA_STATE[t]||X_ROW_PHOTOS[t]||[];$('x_title_label').textContent=X_LABELS[t][0];$('x_metric_label').textContent=X_LABELS[t][1];$('x_photo_hint').textContent='Choose Square or Circle above. Uploaded photos use a soft fade at the top and bottom.';renderXRows()}
   document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('hide',!e.dataset.t.split(' ').includes(t)));draw()}
-$('tpl_sel').onchange=e=>setTpl(e.target.value);
+$('tpl_sel').onchange=e=>setTpl(e.target.value);$('news_overlay_size').onchange=()=>{if(tpl!=='news_overlay')return;setTplCanvas(tpl);draw()};
 const NS2={e_title:{en:'*Annual Youth Festival* 2026',ne:'*वार्षिक युवा महोत्सव* २०८३'},e_when:{en:'Dec 20, 2026 · 10:00 AM',ne:'पुस ५, २०८३ · बिहान १० बजे'},e_where:{en:'City Hall Grounds',ne:'टाउन हल मैदान'},e_cta:{en:'Free entry · Everyone welcome',ne:'निःशुल्क प्रवेश · सबैलाई स्वागत छ'},
 sp_lab:{en:'MATCH RESULT',ne:'खेल नतिजा'},sp_a:{en:'Team A',ne:'टिम ए'},sp_b:{en:'Team B',ne:'टिम बी'},sp_sa:{en:'2',ne:'२'},sp_sb:{en:'1',ne:'१'},sp_st:{en:'FULL TIME',ne:'पूर्ण समय'},sp_desc:{en:'A late goal sealed a *thrilling win* in front of a packed stadium',ne:'खचाखच भरिएको स्टेडियममा *रोमाञ्चक जित*'},
 p_q:{en:'Should the city ban *plastic bags*?',ne:'सहरमा *प्लास्टिक झोला* प्रतिबन्ध लगाउनुपर्छ?'},p_opts:{en:'Yes, ban them\nNo, not yet\nNot sure',ne:'हो, लगाउनुपर्छ\nहोइन, अहिले होइन\nथाहा छैन'},p_cta:{en:'Vote in the comments 👇',ne:'कमेन्टमा आफ्नो मत दिनुहोस् 👇'},
@@ -1016,7 +1034,7 @@ function openDraftDB(){return new Promise((resolve,reject)=>{const req=indexedDB
 async function saveDraft(){const controls={};document.querySelectorAll('.ctl input[id],.ctl textarea[id],.ctl select[id]').forEach(el=>{if(el.type!=='file')controls[el.id]=el.type==='checkbox'?el.checked:el.value});const xMedia=Object.fromEntries(Object.entries(X_ROW_PHOTOS).map(([key,items])=>[key,items.map(item=>item?.blob||null)])),db=await openDraftDB(),tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put({controls,tpl,lang,pan,photoBlob,xMedia,savedAt:Date.now()},'latest');await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});db.close()}
 async function loadDraft(){const db=await openDraftDB(),tx=db.transaction('drafts','readonly'),req=tx.objectStore('drafts').get('latest'),draft=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();if(!draft)return false;
   Object.entries(draft.controls||{}).forEach(([id,value])=>{const el=$(id);if(el){if(el.type==='checkbox')el.checked=!!value;else el.value=value}});
-  lang=draft.lang||'en';$('lang_en').classList.toggle('on',lang==='en');$('lang_ne').classList.toggle('on',lang==='ne');tpl=draft.tpl||'news';$('tpl_sel').value=tpl;document.querySelectorAll('[data-t]').forEach(el=>el.classList.toggle('hide',!el.dataset.t.split(' ').includes(tpl)));
+  lang=draft.lang||'en';$('lang_en').classList.toggle('on',lang==='en');$('lang_ne').classList.toggle('on',lang==='ne');tpl=draft.tpl||'news';$('tpl_sel').value=tpl;setTplCanvas(tpl);document.querySelectorAll('[data-t]').forEach(el=>el.classList.toggle('hide',!el.dataset.t.split(' ').includes(tpl)));
   photoBlob=draft.photoBlob||null;photo=null;if(photoBlob){const im=new Image(),url=URL.createObjectURL(photoBlob);await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject;im.src=url});photo=im}
   Object.keys(X_ROW_PHOTOS).forEach(key=>delete X_ROW_PHOTOS[key]);for(const [key,blobs] of Object.entries(draft.xMedia||{})){X_ROW_PHOTOS[key]=await Promise.all(blobs.map(async blob=>blob?{blob,image:await loadNewsImage(URL.createObjectURL(blob))}:null));X_MEDIA_STATE[key]=X_ROW_PHOTOS[key]}
   pan=draft.pan||{x:0,y:0};ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};if(X_DEFAULTS[tpl]){X_STATE[tpl]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));X_ROW_PHOTOS[tpl]=X_MEDIA_STATE[tpl]||X_ROW_PHOTOS[tpl]||[];renderXRows()}draw();return true}
