@@ -77,7 +77,7 @@ select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid v
       <button type="button" id="download_latest" class="go" style="margin-top:7px;padding:9px">Download this post</button>
     </details>
     <label style="margin-top:0">Template</label>
-    <select id="tpl_sel"><option value="news">📰 News post</option><option value="news_overlay">📰 News overlay (transparent)</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="list">📋 Top stories list</option><option value="notice">📢 Public notice</option><option value="info">📊 Editorial infographic</option><option value="movie">🎬 Movie collection</option><option value="youtube">▶️ Most viewed YouTube</option><option value="follow">⭐ Most followed people</option><option value="music">🎵 Music streaming chart</option><option value="rank">🏆 Top ranking</option><option value="population">🌍 Country comparison</option><option value="forecast">🌦️ 3-day weather</option><option value="development">📈 Development indicators</option></select>
+    <select id="tpl_sel"><option value="news">📰 News post</option><option value="quote">💬 Quote</option><option value="breaking">🚨 Breaking news</option><option value="fact">🔍 Fact check</option><option value="tribute">🕯️ Tribute</option><option value="event">🎉 Event announcement</option><option value="list">📋 Top stories list</option><option value="notice">📢 Public notice</option><option value="info">📊 Editorial infographic</option><option value="movie">🎬 Movie collection</option><option value="youtube">▶️ Most viewed YouTube</option><option value="follow">⭐ Most followed people</option><option value="music">🎵 Music streaming chart</option><option value="rank">🏆 Top ranking</option><option value="population">🌍 Country comparison</option><option value="forecast">🌦️ 3-day weather</option><option value="development">📈 Development indicators</option></select>
     <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
     <div id="f_news" data-t="news breaking split bold">
     <label>Headline (wrap words in *stars* to highlight)</label>
@@ -225,7 +225,7 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
     <div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="show_logo" checked>Show logo</label><label class="chk"><input type="checkbox" id="show_date" checked>Show date</label></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="safe_guides">Show safe area guides</label><div class="hint">Preview only; guides are not included in downloads.</div>
     <label>Highlight color</label><select id="highlight_color"><option value="#a8192b">Crimson · current</option><option value="#f2a900">Golden</option><option value="#0f766e">Teal</option><option value="#2563eb">Blue</option><option value="#7c3aed">Violet</option><option value="#db2777">Rose</option></select>
-    <div id="overlay_size_control" class="hide"><label>Overlay aspect ratio</label><select id="overlay_aspect"><option value="4:5">Portrait · 4:5</option><option value="1:1">Square · 1:1</option><option value="9:16">Story · 9:16</option><option value="16:9">Landscape · 16:9</option><option value="3:2">Photo · 3:2</option></select><div class="hint">Applies only to the transparent News overlay.</div></div>\n    <div class="row" style="margin-top:12px"><label class="btn" style="margin:0;color:var(--ink);font-size:14px">📷 Choose photo<input type="file" id="f_img" accept="image/*" hidden></label><button id="todayBtn" type="button">Today</button></div>
+    <div class="row" style="margin-top:12px"><label class="btn" style="margin:0;color:var(--ink);font-size:14px">📷 Choose photo<input type="file" id="f_img" accept="image/*" hidden></label><button id="todayBtn" type="button">Today</button></div>
     <label>Photo zoom</label><input type="range" id="zoom" min="30" max="400" value="100">
     <div class="hint">👆 Drag the photo in the preview to move it anywhere. Pinch or scroll to zoom.</div>
     <button type="button" id="resetImg" style="margin-top:8px;width:100%">Reset photo position</button>
@@ -245,7 +245,7 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
 </div>
 
 <script>
-let W=1122,H=1402;const RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
+const W=1122,H=1402,RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news';
 function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity,maxW=innerWidth>=1200?460:Infinity;const s=Math.min(aw/W,maxH/H,maxW/W);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
@@ -263,40 +263,39 @@ function wrapText(t,font,maxW){ctx.font=font;const out=[];t.split('\n').forEach(
 
 const showLogo=()=>$('show_logo').checked,showDate=()=>$('show_date').checked,fk=()=>$('fade').value/100;
 const brandLogo=new Image();brandLogo.src='khabar-brand-name-7680x4052%20(3).png';brandLogo.onload=()=>draw();
-function hdrAt(top=27){
+function hdr(){
   ctx.textBaseline='middle';
   if(showLogo()&&brandLogo.complete&&brandLogo.naturalWidth){
-    ctx.drawImage(brandLogo,40,top,220,116);
+    ctx.drawImage(brandLogo,40,27,220,116);
   }
   if(showDate()){
   const dt=$('t_date').value.toUpperCase();ctx.font=`800 27px ${ff()}`;const tw=ctx.measureText(dt).width;
   const pw=tw+20+34+12+26+6,px=W-44-pw;
-  const dateY=top+59;ctx.save();ctx.translate(px+3+20,dateY-17);ctx.scale(34/24,34/24);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.lineCap='round';
+  ctx.save();ctx.translate(px+3+20,86-17);ctx.scale(34/24,34/24);ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.lineCap='round';
   rr(3,5,18,16,3);ctx.stroke();ctx.stroke(new Path2D('M3 10h18M8 3v4M16 3v4'));ctx.restore();
-  ctx.fillStyle=RED;ctx.font=`800 27px ${ff()}`;ctx.fillText(dt,px+3+20+34+12,dateY+1);}
+  ctx.fillStyle=RED;ctx.font=`800 27px ${ff()}`;ctx.fillText(dt,px+3+20+34+12,87);}
   ctx.textBaseline='alphabetic';ctx.textAlign='left';
 }
-function hdr(){hdrAt(27)}
 function drawNews(){
-  const ne=lang==='ne',fs=+$('hs').value*(ne?1.1:1),pitch=fs*(ne?1.5:1.28),y0=tpl==='news_overlay'?320:(showLogo()||showDate()?158:50),ss=+$('ss').value*(ne?1.08:1),slh=ss*(ne?1.55:1.4);
+  const ne=lang==='ne',fs=+$('hs').value*(ne?1.1:1),pitch=fs*(ne?1.5:1.28),y0=(showLogo()||showDate()?158:50),ss=+$('ss').value*(ne?1.08:1),slh=ss*(ne?1.55:1.4);
   const lines=wrapHead(parse($('t_head').value),fs);
   const sTop=y0+lines.length*pitch+4;
   const sub=wrapText($('t_sub').value,`500 ${ss}px ${ff()}`,W-80);
   const b=sTop+sub.length*slh+6;
-  ctx.clearRect(0,0,W,H);if(tpl!=='news_overlay'){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   // photo
   const pt=Math.min(300,b-40),ph=H-pt;
   ctx.save();ctx.beginPath();ctx.rect(0,pt,W,ph);ctx.clip();
-  if(photo&&tpl!=='news_overlay'){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
+  if(photo){const z=$('zoom').value/100,sc=Math.max(W/photo.width,ph/photo.height)*z,dw=photo.width*sc,dh=photo.height*sc;
     ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.drawImage(photo,(W-dw)/2+pan.x,pt+(ph-dh)/2+pan.y,dw,dh)}
-  else if(tpl!=='news_overlay'){ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,pt+ph/2);ctx.textAlign='left'}
+  else{ctx.fillStyle='#e9e3de';ctx.fillRect(0,pt,W,ph);ctx.fillStyle='#9a8c82';ctx.font=`500 36px ${ff()}`;ctx.textAlign='center';ctx.fillText('Upload a photo',W/2,pt+ph/2);ctx.textAlign='left'}
   ctx.restore();
   // white header + smooth fade
-  if(tpl!=='news_overlay'){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,b)}
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,b);
   const FL=320*fk(),g=ctx.createLinearGradient(0,b,0,b+FL+.01);
   [[0,1],[.1,.97],[.25,.88],[.42,.68],[.6,.42],[.78,.18],[.92,.05],[1,0]].forEach(([p,a])=>g.addColorStop(p,`rgba(255,255,255,${a})`));
-  if(tpl!=='news_overlay'){ctx.fillStyle=g;ctx.fillRect(0,b,W,FL)}
-  if(tpl==='news_overlay')hdrAt(y0-130);else hdr();
+  ctx.fillStyle=g;ctx.fillRect(0,b,W,FL);
+  hdr();
   // headline
   ctx.textBaseline='alphabetic';const pad=fs*.18;
   lines.forEach((ws,i)=>{const runs=runsOf(ws),tw=lineW(runs,fs),base=y0+i*pitch+fs*(ne?1.12:1);ctx.font=`800 ${fs}px ${ff()}`;const sp=ctx.measureText(' ').width;let x=(W-tw)/2;
@@ -933,7 +932,7 @@ function drawRankTemplate(kind){
   });ctx.textAlign='left';ctx.textBaseline='alphabetic';
   ctx.textAlign='right';ctx.font=`600 19px ${ff()}`;ctx.fillStyle='#948b87';ctx.fillText(metric.toUpperCase(),W-64,H-20);ctx.textAlign='left';
 }
-const DRAW={news:drawNews,news_overlay:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,job:drawJob,promo:drawPromo,fund:drawFund,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats,info:drawInfoGraphic,movie:()=>drawRankTemplate('movie'),youtube:()=>drawRankTemplate('youtube'),follow:()=>drawRankTemplate('follow'),music:()=>drawRankTemplate('music'),rank:()=>drawRankTemplate('rank'),population:()=>drawRankTemplate('population'),forecast:()=>drawRankTemplate('forecast'),development:()=>drawRankTemplate('development')};
+const DRAW={news:drawNews,quote:drawQuote,breaking:drawBreaking,stat:drawStat,tribute:drawTribute,event:drawEvent,sports:drawSports,poll:drawPoll,list:drawList,fact:drawFact,market:drawMarket,greet:drawGreet,weather:drawWeather,split:drawSplit,bold:drawBold,vote:drawVote,time:drawTime,notice:drawNotice,job:drawJob,promo:drawPromo,fund:drawFund,cwin:drawCwin,tally:drawTally,local:drawLocal,pr:drawPR,prov:drawProv,count:drawCount,ecal:drawEcal,cprof:drawProfile,vguide:drawVguide,clist:drawClist,fixt:drawFixt,live:drawLive,potm:drawPotm,table:drawTable,cric:drawCric,lineup:drawLineup,scorers:drawScorers,medals:drawMedals,h2h:drawH2H,mstats:drawMstats,info:drawInfoGraphic,movie:()=>drawRankTemplate('movie'),youtube:()=>drawRankTemplate('youtube'),follow:()=>drawRankTemplate('follow'),music:()=>drawRankTemplate('music'),rank:()=>drawRankTemplate('rank'),population:()=>drawRankTemplate('population'),forecast:()=>drawRankTemplate('forecast'),development:()=>drawRankTemplate('development')};
 (()=>{const d=new Date();d.setDate(d.getDate()+100);$('u_date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const EXTRA_TEMPLATE_IDS=['job_role','job_org','job_loc','job_dead','job_apply','promo_brand','promo_name','promo_price','promo_offer','promo_cta','fund_title','fund_goal','fund_raised','fund_when','fund_cta','x_title','x_sub','x_metric','x_rows'],extraFontSeen=new Set();
 function ensureExtraTemplateFonts(){const t=lang+EXTRA_TEMPLATE_IDS.map(k=>$(k).value).join('');if(extraFontSeen.has(t))return;extraFontSeen.add(t);Promise.all([`800 60px Poppins`,`600 60px Poppins`,`600 60px Mukta`,`800 60px Mukta`,`800 46px "Noto Sans Devanagari"`].map(f=>document.fonts.load(f,t))).then(draw)}
@@ -968,10 +967,10 @@ const WB_COUNTRIES=[['NPL','Nepal'],['IND','India'],['BGD','Bangladesh']];
 function showFetchedRows(target,values,title,subtitle,metric){setTpl(target);$('x_title').value=title;$('x_sub').value=subtitle;$('x_metric').value=metric;writeXRows(values);X_ROW_PHOTOS[target]=[];X_MEDIA_STATE[target]=[];X_STATE[target]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));renderXRows();draw()}
 $('fetch_wb').onclick=async()=>{const button=$('fetch_wb'),indicator=$('wb_indicator').value,indicatorLabel=$('wb_indicator').selectedOptions[0].text;button.disabled=true;$('x_api_status').textContent='Fetching the latest available World Bank figures…';try{const results=await Promise.all(WB_COUNTRIES.map(async([code,name])=>{const url=`https://api.worldbank.org/v2/country/${code}/indicator/${encodeURIComponent(indicator)}?format=json&per_page=70`;const response=await fetch(url);if(!response.ok)throw new Error('World Bank request failed');const payload=await response.json(),record=(payload[1]||[]).find(row=>row.value!==null);if(!record)throw new Error(`No World Bank value found for ${name}`);let value=Number(record.value);const formatted=indicator==='SP.POP.TOTL'?new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(value):new Intl.NumberFormat('en',{maximumFractionDigits:1}).format(value);return[name,indicator==='NY.GDP.PCAP.CD'?'$'+formatted:formatted,`${record.date} · World Bank`]}));const target=indicator==='SP.POP.TOTL'?'population':'development';showFetchedRows(target,results,indicatorLabel+' by Country','World Bank · latest available values',indicatorLabel);$('x_api_status').textContent='Data loaded. Values and labels are editable; row photos can be added below.'}catch(error){$('x_api_status').textContent='Could not fetch World Bank data: '+(error.message||'try again')}finally{button.disabled=false}};
 $('fetch_weather').onclick=async()=>{const button=$('fetch_weather'),lat=Number($('wx_lat').value),lon=Number($('wx_lon').value);if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat > 90||lon < -180||lon > 180){$('x_api_status').textContent='Enter valid latitude (−90 to 90) and longitude (−180 to 180).';return}button.disabled=true;$('x_api_status').textContent='Fetching a three-day Open-Meteo forecast…';try{const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,precipitation_probability_max&forecast_days=3&timezone=auto`,response=await fetch(url);if(!response.ok)throw new Error('Open-Meteo request failed');const data=await response.json(),days=data.daily;if(!days?.time?.length)throw new Error('No forecast returned for these coordinates');const rows=days.time.map((day,i)=>{const [y,m,d]=day.split('-').map(Number),label=new Intl.DateTimeFormat('en',{weekday:'short',month:'short',day:'numeric'}).format(new Date(y,m-1,d));return[label,`${Math.round(days.temperature_2m_max[i])}°C`,`${days.precipitation_probability_max?.[i]??'—'}% rain`]});showFetchedRows('forecast',rows,'3-Day Weather Forecast',`Open-Meteo · ${lat.toFixed(2)}, ${lon.toFixed(2)}`,'Daily high');$('x_api_status').textContent='Forecast loaded. Edit the figures or attach photos before downloading.'}catch(error){$('x_api_status').textContent='Could not fetch weather: '+(error.message||'try again')}finally{button.disabled=false}};
-function setTpl(t){if(t===tpl)return;W=1122;H=1402;if(t==='news_overlay'){const [aw,ah]=$('overlay_aspect').value.split(':').map(Number);W=1122;H=Math.round(W*ah/aw);cv.width=W;cv.height=H;$('overlay_size_control').classList.remove('hide')}else{$('overlay_size_control').classList.add('hide');cv.width=W;cv.height=H}if(X_DEFAULTS[tpl]){X_STATE[tpl]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));X_MEDIA_STATE[tpl]=X_ROW_PHOTOS[tpl]||[]}ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};tpl=t;const n=ST[t]||{photo:null,pan:{x:0,y:0},zoom:100,fade:100};ST[t]=n;({photo,pan}=n);$('zoom').value=n.zoom;$('fade').value=n.fade;
+function setTpl(t){if(t===tpl)return;if(X_DEFAULTS[tpl]){X_STATE[tpl]=Object.fromEntries(X_FIELDS.map(id=>[id,$(id).value]));X_MEDIA_STATE[tpl]=X_ROW_PHOTOS[tpl]||[]}ST[tpl]={photo,pan,zoom:$('zoom').value,fade:$('fade').value};tpl=t;const n=ST[t]||{photo:null,pan:{x:0,y:0},zoom:100,fade:100};ST[t]=n;({photo,pan}=n);$('zoom').value=n.zoom;$('fade').value=n.fade;
   if(X_DEFAULTS[t]){const vals=X_STATE[t]||X_DEFAULTS[t];X_FIELDS.forEach(id=>$(id).value=vals[id]);X_ROW_PHOTOS[t]=X_MEDIA_STATE[t]||X_ROW_PHOTOS[t]||[];$('x_title_label').textContent=X_LABELS[t][0];$('x_metric_label').textContent=X_LABELS[t][1];$('x_photo_hint').textContent='Choose Square or Circle above. Uploaded photos use a soft fade at the top and bottom.';renderXRows()}
   document.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('hide',!e.dataset.t.split(' ').includes(t)));draw()}
-$('tpl_sel').onchange=e=>setTpl(e.target.value);$('overlay_aspect').onchange=()=>{if(tpl!=='news_overlay')return;const [aw,ah]=$('overlay_aspect').value.split(':').map(Number);W=1122;H=Math.round(W*ah/aw);cv.width=W;cv.height=H;scheduleFit();draw()};
+$('tpl_sel').onchange=e=>setTpl(e.target.value);
 const NS2={e_title:{en:'*Annual Youth Festival* 2026',ne:'*वार्षिक युवा महोत्सव* २०८३'},e_when:{en:'Dec 20, 2026 · 10:00 AM',ne:'पुस ५, २०८३ · बिहान १० बजे'},e_where:{en:'City Hall Grounds',ne:'टाउन हल मैदान'},e_cta:{en:'Free entry · Everyone welcome',ne:'निःशुल्क प्रवेश · सबैलाई स्वागत छ'},
 sp_lab:{en:'MATCH RESULT',ne:'खेल नतिजा'},sp_a:{en:'Team A',ne:'टिम ए'},sp_b:{en:'Team B',ne:'टिम बी'},sp_sa:{en:'2',ne:'२'},sp_sb:{en:'1',ne:'१'},sp_st:{en:'FULL TIME',ne:'पूर्ण समय'},sp_desc:{en:'A late goal sealed a *thrilling win* in front of a packed stadium',ne:'खचाखच भरिएको स्टेडियममा *रोमाञ्चक जित*'},
 p_q:{en:'Should the city ban *plastic bags*?',ne:'सहरमा *प्लास्टिक झोला* प्रतिबन्ध लगाउनुपर्छ?'},p_opts:{en:'Yes, ban them\nNo, not yet\nNot sure',ne:'हो, लगाउनुपर्छ\nहोइन, अहिले होइन\nथाहा छैन'},p_cta:{en:'Vote in the comments 👇',ne:'कमेन्टमा आफ्नो मत दिनुहोस् 👇'},
@@ -1049,7 +1048,7 @@ $('dl').onclick=async()=>{
     const quality=$('quality').value;
     if(quality!=='standard'){
       const targetHeight=({720:900,1080:1350,'2k':2000,'4k':4000})[quality],scale=targetHeight/H;cv.width=Math.round(W*scale);cv.height=targetHeight;
-      ctx.setTransform(scale,0,0,scale,0,0);if(tpl!=='news_overlay'){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H)}DRAW[tpl]();
+      ctx.setTransform(scale,0,0,scale,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);DRAW[tpl]();
       try{blob=await new Promise(r=>cv.toBlob(r,'image/png'))}finally{cv.width=W;cv.height=H;scheduleFit()}
     }else blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob)throw new Error('Could not create image');
