@@ -56,6 +56,58 @@ select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid v
 .x-photo-control{display:flex;align-items:center;gap:5px;margin-top:4px}
 .x-photo-label{display:inline-block;padding:5px 7px!important;font-size:10px!important;white-space:nowrap}
 .x-remove{padding:4px 7px!important;color:#a61c2c!important}
+h1{max-width:1260px;margin:0 auto;font-size:16px;padding:8px 14px 2px}
+.app{gap:10px;padding:8px 12px 24px;max-width:1260px}
+@media(min-width:860px){.app{grid-template-columns:minmax(0,1fr) 330px}}
+.ctl{display:flex;flex-direction:column;gap:9px;padding:10px}
+.ctl label{margin:6px 0 3px}
+.ctl input[type=text],.ctl textarea,.ctl select{font-size:13px;padding:7px 8px;border-radius:7px}
+.ctl textarea{min-height:52px}
+.control-top{display:grid;grid-template-columns:minmax(0,1fr) 146px;gap:8px;align-items:end}
+.control-top label{margin:0 0 3px}
+.control-top .seg{gap:4px}
+.control-top .seg button{font-size:12px;padding:7px 5px;white-space:nowrap}
+.latest{margin:0;padding:7px 9px}
+.latest summary,.control-details summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink);list-style:none}
+.latest summary::-webkit-details-marker,.control-details summary::-webkit-details-marker{display:none}
+.latest summary::after,.control-details summary::after{content:'＋';float:right;color:var(--mute);font-size:14px;line-height:1}
+.latest[open] summary::after,.control-details[open] summary::after{content:'−'}
+.latest summary{padding:1px 0}
+.latest .row{margin-top:7px}
+.editor-fields{display:grid;gap:2px}
+.editor-fields label{margin-top:5px}
+#t_head{min-height:72px}
+.field-hint{font-size:10px;line-height:1.35;color:var(--mute);margin-top:2px}
+.via-fields{gap:7px;align-items:end}
+.via-fields>div{min-width:0}
+.date-control{min-width:0;flex:1}
+.date-control label{margin-top:0}
+.date-row{display:flex;align-items:center;gap:6px}
+.date-row input{min-width:0;flex:1}
+.date-row button{flex:0 0 auto;padding:7px 10px}
+.toggle-row{gap:6px}
+.toggle-row .chk{flex:1;min-height:34px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:11px}
+.toggle-row .chk input{flex:0 0 auto}
+.photo-row .btn{margin:0;display:block;padding:8px;font-size:12px}
+.photo-tip{font-size:10px;color:var(--mute);margin-top:-5px}
+.control-details{border:1px solid var(--line);border-radius:9px;padding:8px 9px;background:var(--card)}
+.control-details[open] summary{margin-bottom:7px}
+.control-details label{margin-top:5px}
+.control-details .row{gap:8px}
+.control-details .chk{margin-top:5px}
+.control-details .hint{font-size:10px}
+.control-details .go{margin-top:8px}
+.primary-actions{display:grid;gap:7px}
+.primary-actions .go{margin:0;padding:10px;font-size:14px}
+#msg{margin:0;min-height:15px;text-align:center}
+@media(max-width:859px){
+  .app{padding:6px 8px 24px;gap:8px}
+  .prev{padding:6px}
+  .ctl{padding:9px;gap:8px}
+  .control-top{grid-template-columns:minmax(0,1fr) 140px;gap:6px}
+  .control-top select{font-size:12px;padding:7px 6px}
+  .control-top .seg button{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -74,20 +126,20 @@ select{width:100%;font:inherit;font-size:14px;padding:7px 9px;border:1px solid v
       <img id="latest_photo_preview" alt="Selected story photo preview">
       <a id="latest_source" class="hint" target="_blank" rel="noopener noreferrer" style="display:none">Open source story ↗</a>
       <label class="btn" style="margin-top:7px">Attach your own photo<input type="file" id="latest_photo_file" accept="image/*" hidden></label>
-      <button type="button" id="download_latest" class="go" style="margin-top:7px;padding:9px">Download this post</button>
     </details>
-    <label style="margin-top:0">Template</label>
-    <select id="tpl_sel"><option value="news">📰 News post</option><option value="news_via">📰 News · Via &amp; Category</option></select>
+    <div class="control-top">
+      <div><label for="tpl_sel">Template</label><select id="tpl_sel"><option value="news">📰 News post</option><option value="news_via">📰 News · Via &amp; Category</option></select></div>
+      <div><label>Language</label><div class="seg"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div></div>
+    </div>
     <div id="news_overlay_size_control" class="hide"><label>Video overlay size</label><select id="news_overlay_size"><option value="1122x1402">Portrait post · 4:5</option><option value="1080x1920">Story / Reel · 9:16</option><option value="1080x1080">Square · 1:1</option><option value="1920x1080">Landscape · 16:9</option></select><label>Overlay position</label><select id="news_overlay_position"><option value="bottom">Bottom · text then logo/date</option><option value="top">Top · logo/date then text</option></select><div class="hint">Size and position apply only to News overlay · Video.</div></div>
-    <div class="seg mt"><button type="button" id="lang_en" class="on">English</button><button type="button" id="lang_ne">नेपाली</button></div>
-    <div id="f_news" data-t="news news_via news_gradient news_overlay breaking split bold">
-    <label>Headline (wrap words in *stars* to highlight)</label>
+    <div class="editor-fields" id="f_news" data-t="news news_via news_gradient news_overlay breaking split bold">
+    <label for="t_head">Headline <span class="field-hint">· wrap words in *stars* to highlight</span></label>
     <textarea id="t_head">*MARVEL FANS SPOT A CLUE!*
 *Cillian Murphy* could Be hiding behind Dr. Doom’s mask</textarea>
-    <label>Subtitle</label>
+    <label for="t_sub">Subtitle</label>
     <input type="text" id="t_sub" value="A New Teaser Has Sparked Speculation About Robert Downey Jr’s Casting">
     </div>
-    <div class="hide" data-t="news_via"><label>Via | Channel name</label><input type="text" id="t_via" value="Via | Channel 24"><label>Category</label><input type="text" id="t_category" value="WEATHER"></div>
+    <div class="row via-fields hide" data-t="news_via"><div><label for="t_via">Via / channel</label><input type="text" id="t_via" value="Via | Channel 24"></div><div><label for="t_category">Category</label><input type="text" id="t_category" value="WEATHER"></div></div>
     <div class="hide" data-t="news_gradient"><label>Category</label><input type="text" id="ng_category" value="WEATHER"><label>Via | Channel name</label><input type="text" id="ng_via" value="Via | Channel 24"><label>Second gradient color</label><select id="ng_gradient"><option value="#111827">Midnight</option><option value="#32104a">Violet</option><option value="#063b3d">Deep teal</option><option value="#601b12">Warm red</option></select><div class="row"><label class="btn">Upload circle photo<input type="file" id="ng_circle_file" accept="image/*" hidden></label><label class="btn">Upload person / object<input type="file" id="ng_subject_file" accept="image/*" hidden></label></div><div class="hint">Drag either upload in the preview to position it. A transparent PNG works best for the person or object.</div></div>
     <div id="f_quote" class="hide" data-t="quote">
     <label>Quote (wrap words in *stars* to highlight)</label>
@@ -224,26 +276,31 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
       <div class="hint" id="x_photo_hint">Use Choose photo below for a fading full-width image. You can also add photos to individual rows.</div>
       <details style="margin-top:10px"><summary class="latest summary">Free data sources</summary><div class="hint" style="margin-top:6px">Fetch editable public data, then add photos or adjust the figures before downloading.</div><label>World Bank indicator</label><select id="wb_indicator"><option value="SP.POP.TOTL">Population</option><option value="NY.GDP.PCAP.CD">GDP per person (US$)</option><option value="SP.DYN.LE00.IN">Life expectancy (years)</option></select><button type="button" id="fetch_wb" style="margin-top:6px">Fetch 3-country comparison</button><div class="row" style="margin-top:8px"><div><label>Latitude</label><input id="wx_lat" type="number" value="27.7172" step="0.0001"></div><div><label>Longitude</label><input id="wx_lon" type="number" value="85.3240" step="0.0001"></div></div><button type="button" id="fetch_weather" style="margin-top:6px">Fetch 3-day forecast</button><div class="hint" id="x_api_status" aria-live="polite"></div></details>
     </div>
-    <div id="date_control"><label>Date</label><input type="text" id="t_date" value=""></div>
-    <div class="row" style="margin-top:12px"><label class="chk"><input type="checkbox" id="show_logo" checked>Show logo</label><label class="chk"><input type="checkbox" id="show_date" checked>Show date / credit</label></div>
-    <label class="chk" style="margin-top:8px"><input type="checkbox" id="safe_guides">Show safe area guides</label><div class="hint">Preview only; guides are not included in downloads.</div>
-    <label>Highlight color</label><select id="highlight_color"><option value="#a8192b">Crimson · current</option><option value="#f2a900">Golden</option><option value="#0f766e">Teal</option><option value="#2563eb">Blue</option><option value="#7c3aed">Violet</option><option value="#db2777">Rose</option></select>
-    <div class="row" style="margin-top:12px"><label class="btn" style="margin:0;color:var(--ink);font-size:14px">📷 Choose photo<input type="file" id="f_img" accept="image/*" hidden></label><button id="todayBtn" type="button">Today</button></div>
-    <label>Photo zoom</label><input type="range" id="zoom" min="30" max="400" value="100">
-    <div class="hint">👆 Drag the photo in the preview to move it anywhere. Pinch or scroll to zoom.</div>
-    <button type="button" id="resetImg" style="margin-top:8px;width:100%">Reset photo position</button>
-    <label>Fade size</label><input type="range" id="fade" min="0" max="200" value="100">
-    <div class="hint">Soft blend between the text area and the photo. Left = sharp edge, right = longer fade.</div>
-    <div class="row" id="s_news" data-t="news news_via news_gradient news_overlay breaking split bold">
-      <div><label>Headline size</label><input type="range" id="hs" min="40" max="80" value="62"></div>
-      <div><label>Subtitle size</label><input type="range" id="ss" min="22" max="40" value="29"></div>
-    </div>
-    <div id="s_quote" class="hide" data-t="quote"><label>Quote size</label><input type="range" id="qs" min="34" max="76" value="54"></div>
-    <div class="hint">🔒 Text logo and brand color are locked.</div>
-    <label>Download quality</label><select id="quality"><option value="standard">Standard · 1122 × 1402</option><option value="720">720p · 720 × 900</option><option value="1080">1080p · 1080 × 1350</option><option value="2k">2K · 1601 × 2000</option><option value="4k">4K · 3201 × 4000</option></select>
-    <div class="row" style="margin-top:8px"><button type="button" id="saveDraft">Save draft</button><button type="button" id="loadDraft">Open draft</button></div>
-    <button class="go" id="dl">Download PNG</button>
-    <div id="msg"></div>
+    <div id="date_control" class="date-control"><label for="t_date">Date</label><div class="date-row"><input type="text" id="t_date" value=""><button id="todayBtn" type="button">Today</button></div></div>
+    <div class="row toggle-row"><label class="chk"><input type="checkbox" id="show_logo" checked>Show logo</label><label class="chk"><input type="checkbox" id="show_date" checked>Show date / credit</label></div>
+    <div class="row photo-row"><label class="btn">📷 Add photo<input type="file" id="f_img" accept="image/*" hidden></label></div>
+    <div class="photo-tip">Drag the photo in the preview to reposition it.</div>
+    <details class="control-details">
+      <summary>Photo &amp; text adjustments</summary>
+      <label for="zoom">Photo zoom</label><input type="range" id="zoom" min="30" max="400" value="100">
+      <label for="fade">Photo fade</label><input type="range" id="fade" min="0" max="200" value="100">
+      <div class="hint">Lower fade for a sharper edge; raise it for a softer blend.</div>
+      <button type="button" id="resetImg" style="margin-top:7px;width:100%">Reset photo position</button>
+      <div class="row" id="s_news" data-t="news news_via news_gradient news_overlay breaking split bold">
+        <div><label for="hs">Headline size</label><input type="range" id="hs" min="40" max="80" value="62"></div>
+        <div><label for="ss">Subtitle size</label><input type="range" id="ss" min="22" max="40" value="29"></div>
+      </div>
+      <div id="s_quote" class="hide" data-t="quote"><label>Quote size</label><input type="range" id="qs" min="34" max="76" value="54"></div>
+      <div class="row style-row"><div><label for="highlight_color">Highlight color</label><select id="highlight_color"><option value="#a8192b">Crimson</option><option value="#f2a900">Gold</option><option value="#0f766e">Teal</option><option value="#2563eb">Blue</option><option value="#7c3aed">Violet</option><option value="#db2777">Rose</option></select></div><label class="chk"><input type="checkbox" id="safe_guides">Safe area guides</label></div>
+      <div class="hint">Guides appear in the preview only. The text logo and brand color are fixed.</div>
+    </details>
+    <details class="control-details">
+      <summary>Save draft &amp; export options</summary>
+      <label for="quality">Download quality</label><select id="quality"><option value="standard">Standard · 1122 × 1402</option><option value="720">720p · 720 × 900</option><option value="1080">1080p · 1080 × 1350</option><option value="2k">2K · 1601 × 2000</option><option value="4k">4K · 3201 × 4000</option></select>
+      <div class="row" style="margin-top:7px"><button type="button" id="saveDraft">Save draft</button><button type="button" id="loadDraft">Open draft</button></div>
+      <div class="hint">Drafts are saved on this device.</div>
+    </details>
+    <div class="primary-actions"><button class="go" id="dl">Download PNG</button><div id="msg" aria-live="polite"></div></div>
   </div>
 </div>
 
@@ -251,7 +308,7 @@ Small or simple wedding | ~Rs 3.2–5 lakh | Excluding gold · 100–150 guests<
 let W=1122,H=1402;let ngCircle=null,ngSubject=null,ngCircleBlob=null,ngSubjectBlob=null,ngCirclePos={x:170,y:1120,size:180},ngSubjectPos={x:770,y:1030,w:520,h:680},ngDragTarget='';const RED='#a8192b',YEL='#f2a900',FFS={en:'Poppins,Mukta,sans-serif',ne:'Mukta,"Noto Sans Devanagari",sans-serif'};let lang='en';const ff=()=>FFS[lang];
 const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
 cv.width=W;cv.height=H;let photo=null,photoBlob=null,pan={x:0,y:0},tpl='news',exporting=false;
-function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.42):Infinity,maxW=innerWidth>=1200?460:Infinity;const s=Math.min(aw/W,maxH/H,maxW/W);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
+function fit(){const box=$('prevBox');if(!box)return;const cs=getComputedStyle(box),aw=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(aw<=0)return;const maxH=innerWidth<860?Math.max(120,innerHeight*0.34):Infinity,maxW=innerWidth>=1200?460:Infinity;const s=Math.min(aw/W,maxH/H,maxW/W);cv.style.width=(W*s)+'px';cv.style.height=(H*s)+'px'}
 const scheduleFit=()=>requestAnimationFrame(fit);
 addEventListener('resize',scheduleFit);
 if('ResizeObserver'in window)new ResizeObserver(scheduleFit).observe($('prevBox'));
@@ -1081,7 +1138,6 @@ $('refresh_news').onclick=refreshNews;$('news_source').onchange=refreshNews;$('l
 $('latest_photo_file').onchange=e=>{const file=e.target.files[0];if(!file)return;latestPhotoFile=file;latestImageUrl='';const preview=$('latest_photo_preview');preview.src=URL.createObjectURL(file);preview.style.display='block';applyLatestStory()};
 async function applyLatestStory(){const applyId=++latestApplyId,title=$('latest_headline').value.trim(),subtitle=$('latest_subtitle').value.trim(),storyPhoto=latestPhotoFile,storyImageUrl=latestImageUrl;if(!title){$('news_status').textContent='Add a headline first.';return}$('t_head').value=title;$('t_sub').value=subtitle;if(tpl!=='news')setTpl('news');$('news_status').textContent='Applying story and photo…';let imageError=false;try{if(storyPhoto){const im=await loadNewsImage(URL.createObjectURL(storyPhoto));if(applyId!==latestApplyId)return;photo=im;photoBlob=storyPhoto}else if(storyImageUrl){const im=await loadNewsImage(imageProxyUrl(storyImageUrl),true);if(applyId!==latestApplyId)return;photo=im;photoBlob=null}else{photo=null;photoBlob=null}pan={x:0,y:0};if(storyPhoto||storyImageUrl)$('zoom').value=100}catch(e){if(applyId!==latestApplyId)return;photo=null;photoBlob=null;imageError=true}draw();$('news_status').textContent=imageError?'Story applied, but its photo could not load. Attach your own photo to continue.':'Story applied. Edit the text here or download the post.'}
 $('latest_headline').oninput=$('latest_subtitle').oninput=()=>{if(!$('latest_headline').value.trim())return;$('t_head').value=$('latest_headline').value;$('t_sub').value=$('latest_subtitle').value;if(tpl!=='news')setTpl('news');else draw()};
-$('download_latest').onclick=()=>$('dl').click();
 $('dl').onclick=async()=>{
   const m=$('msg');m.textContent='Creating image…';
   try{
